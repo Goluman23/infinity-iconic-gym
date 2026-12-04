@@ -13,7 +13,7 @@ const { default: handler, keyOk } = await import('../api/es/concierge.js');
 let pass = 0, fail = 0;
 const ok = (name, c, extra = '') => { if (c) pass++; else { fail++; console.log('  ✗', name, extra); } };
 const NOW = new Date('2026-10-29T14:00:00Z'); // during the Diwali offer
-const AFTER = new Date('2026-12-12T05:00:00Z'); // after the festive (10 Nov), Detox (25 Nov) and Pre-Renovation (10 Dec) offers ended
+const AFTER = new Date('2026-12-22T05:00:00Z'); // after the festive (10 Nov), Detox (25 Nov) and Pre-Renovation (20 Dec) offers ended
 
 const fakeAI = (answer) => async () => {
   if (answer === 'FAIL') return { intent: 'unclear', source: 'ai-failed', lang: '', when: '', hoursConflict: false, aiReply: '' };
@@ -93,7 +93,7 @@ ok('a question mentioning "stop" is not an opt-out', o.intent === 'offer');
   ok('flow block intent=offer → today\'s calendar offer, no AI', x.out.intent === 'offer' && /60% off/.test(x.out.reply) && /10 Nov/.test(x.out.reply) && !/31 Oct|14 months/.test(x.out.reply));
   x = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-11-12T10:00:00+05:30'), classifyImpl: noAI });
   ok('intent=offer during Detox → Infinity Detox Offer', /Infinity Detox Offer/.test(x.out.reply) && /25 Nov/.test(x.out.reply) && !/Starter Kit/.test(x.out.reply));
-  x = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-14T10:00:00+05:30'), classifyImpl: noAI });
+  x = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-23T10:00:00+05:30'), classifyImpl: noAI });
   ok('intent=offer between offers → honest "ended" reply', /no running offer/.test(x.out.reply) && !/Diwali special/.test(x.out.reply));
   x = await handleMessage({ intent: 'price', message: 'What the price' }, { now: new Date('2026-11-02T10:00:00+05:30'), classifyImpl: noAI });
   ok('intent=price → range + live offer line', /1,000–1,300/.test(x.out.reply) && /10 Nov/.test(x.out.reply) && !/31 Oct/.test(x.out.reply));
@@ -182,9 +182,9 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   p = await handleMessage({ message: 'YES', name: 'Raj Kumar', phone: '919999999999' }, { now: PR, classifyImpl: async () => ({ intent: 'price', lang: 'en' }) });
   ok('26–30 Nov: YES → holding the Pre-Renovation Offer, till 30 Nov, no "first 30"', p.out.intent === 'interested' && /Pre-Renovation Offer/.test(p.out.reply) && /30 Nov/.test(p.out.reply) && !/first 30/.test(p.out.reply));
   p = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-05T10:00:00+05:30'), classifyImpl: noAIp });
-  ok('1–10 Dec: same offer, extended till 10 Dec', /Pre-Renovation Offer/.test(p.out.reply) && /₹22,222/.test(p.out.reply) && /10 Dec/.test(p.out.reply) && !/30 Nov/.test(p.out.reply));
-  p = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-11T10:00:00+05:30'), classifyImpl: noAIp });
-  ok('11 Dec: Pre-Renovation offer ended', !/22,222|Pre-Renovation/.test(p.out.reply));
+  ok('1–20 Dec: same offer, extended till 20 Dec', /Pre-Renovation Offer/.test(p.out.reply) && /₹22,222/.test(p.out.reply) && /20 Dec/.test(p.out.reply) && !/30 Nov/.test(p.out.reply));
+  p = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-21T10:00:00+05:30'), classifyImpl: noAIp });
+  ok('21 Dec: Pre-Renovation offer ended', !/22,222|Pre-Renovation/.test(p.out.reply));
 }
 console.log(`${pass}/${pass + fail} concierge checks passed`);
 if (fail) process.exit(1);
