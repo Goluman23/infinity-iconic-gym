@@ -41,12 +41,12 @@ const CAMPAIGNS = [
              hinglish: 'Infinity Detox Offer: Yearly membership par 2 mahine extra + ek dost ya family member ke liye 1 mahina FREE; 6 mahine ki membership par 2 mahine extra + ek dost ya family member ke liye 15 din FREE. Sirf pehli 30 memberships ke liye',
              short: { en: '2 months extra + a FREE month for a friend or family member on yearly plans', hinglish: 'yearly plan par 2 mahine extra + dost ya family ke liye 1 mahina FREE' } } },
   // Pre-Renovation Offer (client's posters, 26 Nov 2026). The client approved quoting these exact prices in every channel.
-  // Client (26 Nov): say "till 30 Nov" for now, then extend it till 10 Dec. So it runs as two windows: the first says 30 Nov,
-  // and from 1 Dec the same offer says 10 Dec. To change the dates, edit end + endLabel on these two lines.
+  // Client: said "till 30 Nov" first, then extended (26 Nov) till 10 Dec and (4 Dec) till 20 Dec. Two windows: the first says 30 Nov,
+  // from 1 Dec the same offer says 20 Dec. To change the dates, edit end + endLabel on these two lines.
   { key: 'prereno', start: '2026-11-26', end: '2026-11-30', endLabel: '30 Nov', emoji: '🔥', pricesQuoted: true, name: PRERENO_NAME, offer: PRERENO_OFFER },
-  { key: 'prereno_ext', start: '2026-12-01', end: '2026-12-10', endLabel: '10 Dec', emoji: '🔥', pricesQuoted: true, name: PRERENO_NAME, offer: PRERENO_OFFER },
-  { key: 'wedding', start: '2026-12-11', end: '2026-12-15', endLabel: '15 Dec', emoji: '💍', offer: null },
-  { key: 'xmas', start: '2026-12-16', end: '2026-12-25', endLabel: '25 Dec', emoji: '🎄', offer: null },
+  { key: 'prereno_ext', start: '2026-12-01', end: '2026-12-20', endLabel: '20 Dec', emoji: '🔥', pricesQuoted: true, name: PRERENO_NAME, offer: PRERENO_OFFER },
+  // wedding window (11–15 Dec) dropped: the Pre-Renovation Offer now runs to 20 Dec.
+  { key: 'xmas', start: '2026-12-21', end: '2026-12-25', endLabel: '25 Dec', emoji: '🎄', offer: null },
   { key: 'newyear', start: '2026-12-26', end: '2027-01-31', endLabel: '31 Jan', emoji: '🎆', offer: null },
   { key: 'valentine', start: '2027-02-01', end: '2027-02-14', endLabel: '14 Feb', emoji: '💞', offer: null },
 ];
