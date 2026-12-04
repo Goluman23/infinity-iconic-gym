@@ -13,7 +13,7 @@ const { default: handler, keyOk } = await import('../api/es/concierge.js');
 let pass = 0, fail = 0;
 const ok = (name, c, extra = '') => { if (c) pass++; else { fail++; console.log('  ✗', name, extra); } };
 const NOW = new Date('2026-10-29T14:00:00Z'); // during the Diwali offer
-const AFTER = new Date('2026-12-22T05:00:00Z'); // after the festive (10 Nov), Detox (25 Nov) and Pre-Renovation (20 Dec) offers ended
+const AFTER = new Date('2026-12-22T05:00:00Z'); // after the festive (10 Nov), Detox (25 Nov) and Pre-Renovation (15 Dec) offers ended
 
 const fakeAI = (answer) => async () => {
   if (answer === 'FAIL') return { intent: 'unclear', source: 'ai-failed', lang: '', when: '', hoursConflict: false, aiReply: '' };
@@ -182,9 +182,9 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   p = await handleMessage({ message: 'YES', name: 'Raj Kumar', phone: '919999999999' }, { now: PR, classifyImpl: async () => ({ intent: 'price', lang: 'en' }) });
   ok('26–30 Nov: YES → holding the Pre-Renovation Offer, till 30 Nov, no "first 30"', p.out.intent === 'interested' && /Pre-Renovation Offer/.test(p.out.reply) && /30 Nov/.test(p.out.reply) && !/first 30/.test(p.out.reply));
   p = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-05T10:00:00+05:30'), classifyImpl: noAIp });
-  ok('1–20 Dec: same offer, extended till 20 Dec', /Pre-Renovation Offer/.test(p.out.reply) && /₹22,222/.test(p.out.reply) && /20 Dec/.test(p.out.reply) && !/30 Nov/.test(p.out.reply));
-  p = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-21T10:00:00+05:30'), classifyImpl: noAIp });
-  ok('21 Dec: Pre-Renovation offer ended', !/22,222|Pre-Renovation/.test(p.out.reply));
+  ok('1–15 Dec: same offer, extended till 15 Dec', /Pre-Renovation Offer/.test(p.out.reply) && /₹22,222/.test(p.out.reply) && /15 Dec/.test(p.out.reply) && !/30 Nov/.test(p.out.reply));
+  p = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-16T10:00:00+05:30'), classifyImpl: noAIp });
+  ok('16 Dec: Pre-Renovation offer ended', !/22,222|Pre-Renovation/.test(p.out.reply));
 }
 console.log(`${pass}/${pass + fail} concierge checks passed`);
 if (fail) process.exit(1);

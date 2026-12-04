@@ -49,7 +49,7 @@ export const CAMPAIGN_REGISTRY = [
     aliases: ['pre renovation offer', 'pre-renovation offer', 'prereno', 'renovation offer', 'pre renovation', 'pre renovation offer api'],
     template: 'infinity_prereno_offer_nov26', // approved by Meta 26 Nov 2026; EasySocial template 36408, campaign 24157
     rule: 'offer',
-    ends: '2026-12-20T23:59:59+05:30', // said "till 30 Nov" first; extended to 10 Dec (26 Nov), then 20 Dec (4 Dec)
+    ends: '2026-12-15T23:59:59+05:30', // said "till 30 Nov" first; extended to 10 Dec (26 Nov), then finally 15 Dec (4 Dec)
     excludeCampaigns: [],
     es: {
       from: 'after_festive_detox', campaignId: '24157', templateId: '4510',
