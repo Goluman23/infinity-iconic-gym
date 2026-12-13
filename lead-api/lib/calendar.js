@@ -40,8 +40,21 @@ export const CAMPAIGNS = [
   { key: 'prereno', start: '2026-11-26', end: '2026-11-30', endLabel: '30 Nov', emoji: '🔥', pricesQuoted: true, name: PRERENO_NAME, offer: PRERENO_OFFER },
   { key: 'prereno_ext', start: '2026-12-01', end: '2026-12-15', endLabel: '15 Dec', emoji: '🔥', pricesQuoted: true, name: PRERENO_NAME, offer: PRERENO_OFFER },
   // wedding window (11–15 Dec) dropped: the Pre-Renovation Offer runs to 15 Dec.
-  { key: 'xmas', start: '2026-12-16', end: '2026-12-25', endLabel: '25 Dec', emoji: '🎄', offer: null },
-  { key: 'newyear', start: '2026-12-26', end: '2027-01-31', endLabel: '31 Jan', emoji: '🎆', offer: null },
+  // ── Dec 2026 – Jan 2027 campaign (decided 14 Dec 2026; Batch A templates confirmed by the client) ──
+  // Phase 2 · Reserve Your 2027: no discount, value add-on only. Prices are NOT quoted (desk quotes on calls).
+  { key: 'reserve2027', start: '2026-12-16', end: '2026-12-31', endLabel: '31 Dec', emoji: '✨', name: { en: 'Reserve Your 2027', hinglish: 'Reserve Your 2027' },
+    offer: { en: 'Reserve Your 2027: join in December, start any day till 15 Jan, and get the 2027 Blueprint (body-composition scan, personalised diet plan, and PT sessions on select plans)',
+             hinglish: 'Reserve Your 2027: December mein join karein, 15 Jan tak kabhi bhi start karein, aur paayein 2027 Blueprint (body-composition scan, personalised diet plan, aur select plans par PT sessions)',
+             short: { en: 'start any day till 15 Jan + the 2027 Blueprint', hinglish: '15 Jan tak kabhi bhi start + 2027 Blueprint' } } },
+  // Phase 3 · Day Zero (1–3 Jan). TODO(client): confirm the Day Zero joining bonus wording before 29 Dec.
+  { key: 'dayzero', start: '2027-01-01', end: '2027-01-03', endLabel: '3 Jan', emoji: '🎆', name: { en: 'Day Zero', hinglish: 'Day Zero' },
+    offer: { en: 'Day Zero: join between 1 and 3 Jan and get the 2027 Blueprint plus a Day Zero joining bonus',
+             hinglish: 'Day Zero: 1 se 3 Jan ke beech join karein aur paayein 2027 Blueprint ke saath Day Zero joining bonus' } },
+  // Phase 4 · Quit-Proof (4–10 Jan): attendance reward, counted from gym-software check-ins.
+  { key: 'quitproof', start: '2027-01-04', end: '2027-01-10', endLabel: '10 Jan', emoji: '🏆', name: { en: 'Quit-Proof promise', hinglish: 'Quit-Proof promise' },
+    offer: { en: 'The Quit-Proof promise: train 16 times in your first 30 days and get 1 month free, plus the 2027 Blueprint',
+             hinglish: 'Quit-Proof promise: pehle 30 din mein 16 baar train karein aur 1 mahina free paayein, saath mein 2027 Blueprint' } },
+  { key: 'newyear', start: '2027-01-11', end: '2027-01-31', endLabel: '31 Jan', emoji: '🎆', offer: null },
   { key: 'valentine', start: '2027-02-01', end: '2027-02-14', endLabel: '14 Feb', emoji: '💞', offer: null },
 ];
 
@@ -73,6 +86,21 @@ export function offerAt(now = new Date(), lang = 'en') {
     name: c.name ? c.name[H ? 'hinglish' : 'en'] : (c.key === 'detox' ? 'Infinity Detox Offer' : 'offer'), pricesQuoted: !!c.pricesQuoted,
     text: c.offer[H ? 'hinglish' : 'en'],
     line: H ? `${c.emoji} ${c.offer.hinglish}, sirf ${c.endLabel} tak.` : `${c.emoji} ${c.offer.en}, only till ${c.endLabel}.` };
+}
+
+// Offers for existing members (renewal, referral). Same IST inclusive dates. Used by the concierge
+// renewal / referral replies; never shown to non-members as an acquisition offer.
+export const MEMBER_OFFERS = [
+  { key: 'renew18', start: '2026-12-16', end: '2026-12-31', endLabel: '31 Dec',
+    en: 'Renew on the 18-month plan before 31 Dec and get 1 extra month free',
+    hinglish: '31 Dec se pehle 18-month plan par renew karein aur 1 extra mahina free paayein' },
+  { key: 'referral2027', start: '2026-12-16', end: '2027-01-10', endLabel: '10 Jan',
+    en: 'When someone you refer joins before 10 Jan, you get 1 extra month on your membership',
+    hinglish: 'Aapke refer kiye dost 10 Jan se pehle join karein, toh aapki membership mein 1 extra mahina judega' },
+];
+export function memberOfferAt(kind, now = new Date(), lang = 'en') {
+  const ymd = istYmd(now), o = MEMBER_OFFERS.find(x => x.key === kind && ymd >= x.start && ymd <= x.end);
+  return o ? { key: o.key, endLabel: o.endLabel, text: o[lang === 'hinglish' ? 'hinglish' : 'en'] } : null;
 }
 
 export function festivalOn(now = new Date()) {

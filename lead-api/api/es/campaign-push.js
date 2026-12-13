@@ -76,7 +76,8 @@ export default async function handler(req, res) {
   const size = Math.max(1, Math.min(BATCH, Number(body.batch) || BATCH));
   const batch = list.slice(0, size), results = [];
   for (const p of batch) {
-    try { await easysocial.sendFirstTouch(p.phone, c.id, { phone: p.phone, name: p.first_name, first: p.first_name, source: p.source }, extra); results.push({ ...p, result: 'sent' }); }
+    if (c.needs && c.needs.some(k => !p[k])) { results.push({ ...p, result: 'failed', error: `missing ${c.needs.filter(k => !p[k]).join(', ')}` }); continue; }
+    try { await easysocial.sendFirstTouch(p.phone, c.id, { phone: p.phone, name: p.first_name, first: p.first_name, source: p.source }, { ...extra, ...(p.end_date ? { end_date: p.end_date } : {}) }); results.push({ ...p, result: 'sent' }); }
     catch (e) { results.push({ ...p, result: 'failed', error: e.message.slice(0, 200) }); }
     console.log(`[campaign] ${c.id} ${p.phone} ${results.at(-1).result}${results.at(-1).error ? ' ' + results.at(-1).error : ''}`);
     await pause(150);
