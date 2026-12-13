@@ -69,7 +69,8 @@ export default async function handler(req, res) {
       charAtPosition: pos != null ? JSON.stringify(raw[pos] || '') : null,
       curlyQuotes: /[\u201c\u201d\u2018\u2019]/.test(raw), startsWithBrace: raw.trim().startsWith('{'), endsWithBrace: raw.trim().endsWith('}') };
   }
-  const spec = campaigns[c.id] || derivedSpec(c, campaigns);
+  let keys = {}; try { keys = JSON.parse(env('ES_CAMPAIGN_KEYS', '{}')) || {}; } catch { keys = {}; }
+  const spec = campaigns[c.id] || derivedSpec(c, campaigns, keys);
   if (!spec) return send(res, 503, { error: `${c.name} is not wired to EasySocial yet (no ES_CAMPAIGNS entry, or es.campaignId/templateId empty) — nothing sent`,
     ...(esError ? { esCampaigns: esError } : { esCampaignsEntries: Object.keys(campaigns) }) });
   const extra = { spec, ...(c.bodyOverride ? { bodyOverride: c.bodyOverride } : {}) };
