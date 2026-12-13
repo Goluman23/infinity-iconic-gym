@@ -78,6 +78,66 @@ export const CAMPAIGN_REGISTRY = [
     ends: '2026-12-15T23:59:59+05:30',
     excludeCampaigns: ['pre_renovation_offer', 'pre_renovation_offer_dec10'],
   },
+  // ── Dec 2026 – Jan 2027 campaign · Batch A (templates confirmed by the client 14 Dec 2026) ──
+  // Each reuses the EasySocial account key (es.from). Fill es.campaignId + es.templateId once EasySocial shows
+  // them for the approved template; until then campaign-push refuses to send ("not wired to EasySocial yet").
+  {
+    id: 'lastday_dec15',
+    name: 'Last Day – Pre-Renovation',
+    aliases: ['last day', 'lastday', 'last day offer', 'pre renovation last day', 'infinity lastday'],
+    template: 'infinity_lastday', // header image: infinity-lastday.jpg
+    rule: 'offer',
+    ends: '2026-12-15T23:59:59+05:30',
+    excludeCampaigns: [],
+    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+      body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-lastday.jpg', name: '{{first_name}}' } },
+  },
+  {
+    id: 'reserve2027',
+    name: 'Reserve Your 2027',
+    aliases: ['reserve 2027', 'reserve your 2027', 'reserve', 'infinity reserve2027', 'phase 2'],
+    template: 'infinity_reserve2027', // header image: infinity-reserve2027.jpg
+    rule: 'offer',
+    ends: '2026-12-31T23:59:59+05:30',
+    excludeCampaigns: [],
+    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+      body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-reserve2027.jpg', name: '{{first_name}}' } },
+  },
+  {
+    // Text-only template with the member's end date as {{2}}: each contact needs end_date (e.g. "15 Feb 2027").
+    id: 'renew2027',
+    name: 'Renew early for 2027',
+    aliases: ['renew 2027', 'renewal', 'renew early', 'infinity renew2027'],
+    template: 'infinity_renew2027',
+    rule: 'members_marketing',
+    ends: '2026-12-31T23:59:59+05:30',
+    excludeCampaigns: ['renew2027_nodate'],
+    needs: ['end_date'],
+    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+      body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', body2: '{{end_date}}', name: '{{first_name}}' } },
+  },
+  {
+    id: 'renew2027_nodate',
+    name: 'Renew early for 2027 (no date)',
+    aliases: ['renew 2027 no date', 'renewal no date', 'renew nodate', 'infinity renew2027 nodate'],
+    template: 'infinity_renew2027_nodate',
+    rule: 'members_marketing',
+    ends: '2026-12-31T23:59:59+05:30',
+    excludeCampaigns: ['renew2027'],
+    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+      body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', name: '{{first_name}}' } },
+  },
+  {
+    id: 'referral2027',
+    name: 'Bring a friend into 2027',
+    aliases: ['referral 2027', 'referral', 'refer a friend', 'bring a friend', 'infinity referral2027'],
+    template: 'infinity_referral2027', // header image: infinity-referral2027.jpg
+    rule: 'members_marketing',
+    ends: '2027-01-10T23:59:59+05:30',
+    excludeCampaigns: [],
+    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+      body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-referral2027.jpg', name: '{{first_name}}' } },
+  },
 ];
 
 // Build the EasySocial send spec for a campaign that reuses another campaign's account key (see es above).

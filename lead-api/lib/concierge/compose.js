@@ -1,4 +1,4 @@
-import { offerAt, holidayNotice } from '../calendar.js';
+import { offerAt, holidayNotice, memberOfferAt } from '../calendar.js';
 // Compose the reply from approved templates, decide whether to hand over
 // to the team, and whether the front desk needs an alert.
 // ─── Edit these when details change ───────────────────────────────────────
@@ -81,6 +81,18 @@ export function compose(j, now = new Date()) {
                       : `🔥 *HYROX & rooftop CrossFit*\n💃 *50+ group classes a month* — Zumba, yoga, functional, ladies-only batches with female trainers\n🧑‍⚕️ *Personal training, diet & in-house physio*\n\nWant to try a class free? Tell us when you'd like to come 💪`),
     facilities: () => (H ? `✨ 10,000 sq ft premium gym — strength, cardio, functional aur rooftop zone.\n🧖 Steam, showers, lockers, changing rooms · ❄️ fully AC · 🚗 valet parking.\n\nKhud dekhiye — pehla session free hai. Bataiye kab aayenge 🙂`
                          : `✨ 10,000 sq ft of premium kit — strength, cardio, functional and a rooftop zone.\n🧖 Steam, showers, lockers and changing rooms · ❄️ fully air-conditioned · 🚗 valet parking.\n\nBest seen in person — your first session is free. When would you like to come? 🙂`),
+    renewal: () => {
+      const r = memberOfferAt('renew18', now, H ? 'hinglish' : 'en');
+      return H
+        ? `Shukriya${first ? ' ' + first : ''} 💪 Hamari membership desk aapko jaldi call karke renewal options batayegi.${r ? `\n\n🎁 *${r.text}*.` : ''}\n\nAbhi baat karni ho to *${DESK}*.`
+        : `Thanks${first ? ', ' + first : ''} 💪 Our membership desk will call you shortly with your renewal options.${r ? `\n\n🎁 *${r.text}*.` : ''}\n\nPrefer to call now? *${DESK}*.`;
+    },
+    referral: () => {
+      const r = memberOfferAt('referral2027', now, H ? 'hinglish' : 'en');
+      return H
+        ? `Bahut badhiya${first ? ' ' + first : ''} 🙌 Apne dost ka *naam* aur *mobile number* yahin bhej dijiye — hamari team unhe invite karegi.${r ? `\n\n🎁 ${r.text}.` : ''}\n\nYa unhe desk par aapka naam batane ko kahiye.`
+        : `Love that${first ? ', ' + first : ''} 🙌 Just send your friend's *name* and *mobile number* here and our team will invite them.${r ? `\n\n🎁 ${r.text}.` : ''}\n\nOr ask them to mention your name at the desk.`;
+    },
     member_service: () => (H ? `Infinity family ka hissa banne ke liye shukriya 💪 Main ye hamari membership desk ko de raha hoon — woh yahin jaldi reply karenge.\n\nUrgent ho to call karein: *${DESK}*.`
                              : `Thanks for being part of Infinity 💪 I'm passing this to our membership desk — they'll reply here shortly.\n\nUrgent? Call *${DESK}*.`),
     complaint: () => (H ? `Iske liye sach mein maafi chahte hain 🙏 Maine ye seedha hamare manager ko bhej diya hai — woh yahin jaldi aapse baat karenge.\n\nUrgent ho to: *${DESK}*.`
@@ -105,8 +117,9 @@ export function compose(j, now = new Date()) {
 
   const intent = T[j.intent] ? j.intent : 'unclear';
   const message = T[intent]();
-  const HANDOFF = ['interested', 'callback', 'phone_shared', 'member_service', 'complaint', 'human'];
-  const ALERT = ['interested', 'visit_plan', 'callback', 'phone_shared', 'member_service', 'complaint', 'human'];
+  // referral stays with the bot (it asks for the friend's number next); renewal goes to the desk.
+  const HANDOFF = ['interested', 'callback', 'phone_shared', 'renewal', 'member_service', 'complaint', 'human'];
+  const ALERT = ['interested', 'visit_plan', 'callback', 'phone_shared', 'renewal', 'referral', 'member_service', 'complaint', 'human'];
 
   const lead_attributes = {
     inf_intent: intent,

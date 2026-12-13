@@ -43,5 +43,17 @@ ok('exclude list (already sent) honoured', !r.send.some(s => s.phone === '919811
 const rows = parseCsv('Name,Phone Number,Tags\n"Shivam Dang IF","+91 99999 00000","SUPPRESS_OPT_OUT; CMP_DETOX_2026"\nNo Name,9811100000,\n');
 ok('CSV parse with quoted fields + tags', rows.length === 2 && rows[0].tags.length === 2 && rows[1].phone === '9811100000');
 
+
+{ // members_marketing: active members only, opt-outs dropped, end_date carried through
+  const M = [
+    { name: 'Asha IF', phone: '9811000001', segment: 'Active Members', end_date: '15 Feb 2027' },
+    { name: 'Bina IF', phone: '9811000002', segment: 'Active Members', tags: ['SUPPRESS_OPT_OUT'] },
+    { name: 'Chetan IF', phone: '9811000003', segment: 'Enquiry' },
+  ];
+  const r = buildSendList(M, 'members_marketing');
+  ok('members_marketing: only the opted-in active member', r.send.length === 1 && r.send[0].first_name === 'Asha' && r.send[0].end_date === '15 Feb 2027');
+  ok('members_marketing: opt-out + non-member skipped', r.skipped.some(x => x.reason === 'opted out') && r.skipped.some(x => x.reason === 'not an active member'));
+  ok('plain members rule unchanged (service messages still reach opted-out members)', buildSendList(M, 'members').send.length === 2);
+}
 console.log(`${pass}/${pass + fail} contact checks passed`);
 if (fail) process.exit(1);

@@ -1,4 +1,4 @@
-import { SPECIAL_HOURS } from '../calendar.js';
+import { SPECIAL_HOURS, offerAt } from '../calendar.js';
 // Claude classifies the messages the fast rules didn't catch.
 // It only LABELS the message and pulls out details; customers see approved
 // templates. Claude writes words only for a general question, and compose()
@@ -17,7 +17,7 @@ Facts (use ONLY these for replies):
 - Exact prices are NEVER given in chat.
 
 Return ONLY a JSON object, no other text:
-{"intent": one of "visit_plan","callback","price","offer","location","timings","classes","facilities","member_service","complaint","human","greeting","thanks","other_question","unclear","optout",
+{"intent": one of "visit_plan","callback","price","offer","location","timings","classes","facilities","renewal","referral","member_service","complaint","human","greeting","thanks","other_question","unclear","optout",
  "lang": "en" or "hinglish",
  "when": short English phrase for WHEN they plan to visit (e.g. "tomorrow evening", "Saturday at 7 AM") or "",
  "hours_conflict": true if that time is outside opening hours, else false,
@@ -26,16 +26,20 @@ Return ONLY a JSON object, no other text:
 Intent guide:
 - visit_plan: they say when they will come / drop in / visit ("kal shaam ko aata hu", "will come after office", "Sunday ko aayenge").
 - callback: they want us to call them, or ask for a number to call.
-- member_service: existing member — renew, freeze, pause, refund, cancel, attendance, trainer change.
+- renewal: existing member wants to renew or extend their membership ("renew karna hai", "my plan is ending").
+- referral: member wants to refer or bring a friend, or asks about the referral reward.
+- member_service: existing member — freeze, pause, refund, cancel, attendance, trainer change.
 - complaint: unhappy about service, staff, cleanliness, billing, equipment.
 - human: wants a real person.
 - optout: wants no more messages/offers (stop, unsubscribe, not interested).
 - unclear: emoji only, gibberish, or not about the gym.`;
 // Today's date lets Claude judge "tomorrow" / "Sunday" against the special days.
-const systemFor = now => `${BASE}\n\nToday is ${new Date(now).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} (India time).`;
+// The live campaign (from the calendar) so general questions like "what is the 2027 Blueprint?" get a correct answer.
+const liveFact = now => { const o = offerAt(now, 'en'); return o ? `\n\nRunning now (till ${o.endLabel}): ${o.text}.${/Blueprint/.test(o.text) ? ' The 2027 Blueprint = body-composition scan + personalised diet plan + PT sessions on select plans.' : ''} Never add prices to this.` : ''; };
+const systemFor = now => `${BASE}${liveFact(now)}\n\nToday is ${new Date(now).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} (India time).`;
 
 export const INTENTS = ['visit_plan', 'callback', 'price', 'offer', 'location', 'timings', 'classes', 'facilities',
-  'member_service', 'complaint', 'human', 'greeting', 'thanks', 'other_question', 'unclear', 'optout'];
+  'renewal', 'referral', 'member_service', 'complaint', 'human', 'greeting', 'thanks', 'other_question', 'unclear', 'optout'];
 
 export function parseAnswer(body) {
   let ai = {};

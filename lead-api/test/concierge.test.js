@@ -13,7 +13,7 @@ const { default: handler, keyOk } = await import('../api/es/concierge.js');
 let pass = 0, fail = 0;
 const ok = (name, c, extra = '') => { if (c) pass++; else { fail++; console.log('  ✗', name, extra); } };
 const NOW = new Date('2026-10-29T14:00:00Z'); // during the Diwali offer
-const AFTER = new Date('2026-12-22T05:00:00Z'); // after the festive (10 Nov), Detox (25 Nov) and Pre-Renovation (15 Dec) offers ended
+const AFTER = new Date('2027-01-20T05:00:00Z'); // after every dated offer (Pre-Renovation 15 Dec, Reserve 2027, Day Zero, Quit-Proof 10 Jan) ended
 
 const fakeAI = (answer) => async () => {
   if (answer === 'FAIL') return { intent: 'unclear', source: 'ai-failed', lang: '', when: '', hoursConflict: false, aiReply: '' };
@@ -93,7 +93,7 @@ ok('a question mentioning "stop" is not an opt-out', o.intent === 'offer');
   ok('flow block intent=offer → today\'s calendar offer, no AI', x.out.intent === 'offer' && /60% off/.test(x.out.reply) && /10 Nov/.test(x.out.reply) && !/31 Oct|14 months/.test(x.out.reply));
   x = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-11-12T10:00:00+05:30'), classifyImpl: noAI });
   ok('intent=offer during Detox → Infinity Detox Offer', /Infinity Detox Offer/.test(x.out.reply) && /25 Nov/.test(x.out.reply) && !/Starter Kit/.test(x.out.reply));
-  x = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-23T10:00:00+05:30'), classifyImpl: noAI });
+  x = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2027-01-20T10:00:00+05:30'), classifyImpl: noAI });
   ok('intent=offer between offers → honest "ended" reply', /no running offer/.test(x.out.reply) && !/Diwali special/.test(x.out.reply));
   x = await handleMessage({ intent: 'price', message: 'What the price' }, { now: new Date('2026-11-02T10:00:00+05:30'), classifyImpl: noAI });
   ok('intent=price → range + live offer line', /1,000–1,300/.test(x.out.reply) && /10 Nov/.test(x.out.reply) && !/31 Oct/.test(x.out.reply));
@@ -185,6 +185,34 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   ok('1–15 Dec: same offer, extended till 15 Dec', /Pre-Renovation Offer/.test(p.out.reply) && /₹22,222/.test(p.out.reply) && /15 Dec/.test(p.out.reply) && !/30 Nov/.test(p.out.reply));
   p = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-16T10:00:00+05:30'), classifyImpl: noAIp });
   ok('16 Dec: Pre-Renovation offer ended', !/22,222|Pre-Renovation/.test(p.out.reply));
+}
+// ── Dec 2026 – Jan 2027 campaign: template buttons + phases ─────────────────
+{
+  const noAI = async () => { throw new Error('AI must not be called for a template button'); };
+  const at = d => new Date(d + 'T11:00:00+05:30');
+  const B = async (message, d) => (await handleMessage({ message, phone: '919811112222', name: 'Rohit Sharma' }, { now: at(d), classifyImpl: noAI })).out;
+  let b = await B('Lock my price', '2026-12-15');
+  ok('15 Dec "Lock my price" → interested, holds Pre-Renovation till 15 Dec, desk alerted', b.intent === 'interested' && /Pre-Renovation Offer/.test(b.reply) && /15 Dec/.test(b.reply) && b.alert && b.response.lead_attributes.inf_handoff === 'yes');
+  b = await B('Reserve my spot', '2026-12-17');
+  ok('17 Dec "Reserve my spot" → interested in Reserve Your 2027, no price', b.intent === 'interested' && /Reserve Your 2027/.test(b.reply) && /31 Dec/.test(b.reply) && !/₹/.test(b.reply) && b.response.lead_attributes.inf_offer_interest === 'reserve2027');
+  b = await B('Lock my price', '2026-12-16');
+  ok('a late "Lock my price" on 16 Dec gets Reserve 2027, not the ended price', b.intent === 'interested' && /Reserve Your 2027/.test(b.reply) && !/22,222/.test(b.reply));
+  b = await B('Know more', '2026-12-20');
+  ok('"Know more" → live offer (Blueprint, start till 15 Jan), no AI', b.intent === 'offer' && /2027 Blueprint/.test(b.reply) && /15 Jan/.test(b.reply) && /31 Dec/.test(b.reply));
+  b = await B('Renew now', '2026-12-18');
+  ok('"Renew now" → renewal, +1 month on 18-month line, desk handoff', b.intent === 'renewal' && /18-month plan before 31 Dec/.test(b.reply) && b.alert && b.response.lead_attributes.inf_handoff === 'yes');
+  b = await B('Renew now', '2027-01-05');
+  ok('renewal after 31 Dec has no expired bonus line', b.intent === 'renewal' && !/31 Dec/.test(b.reply));
+  b = await B('Refer a friend', '2026-12-19');
+  ok('"Refer a friend" → asks for name + number, alerts desk, bot keeps the chat', b.intent === 'referral' && /mobile number/.test(b.reply) && /10 Jan/.test(b.reply) && b.alert && !b.response.lead_attributes.inf_handoff);
+  b = await B('Call me', '2026-12-15');
+  ok('"Call me" button still → callback', b.intent === 'callback');
+  b = await B('Stop promotions', '2026-12-15');
+  ok('"Stop promotions" still → opt-out', b.intent === 'optout');
+  b = await B('Know more', '2027-01-02');
+  ok('1–3 Jan → Day Zero window', /Day Zero/.test(b.reply) && /3 Jan/.test(b.reply));
+  b = await B('Know more', '2027-01-07');
+  ok('4–10 Jan → Quit-Proof promise', /16 times in your first 30 days/.test(b.reply) && /10 Jan/.test(b.reply));
 }
 console.log(`${pass}/${pass + fail} concierge checks passed`);
 if (fail) process.exit(1);
