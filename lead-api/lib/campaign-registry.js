@@ -79,8 +79,8 @@ export const CAMPAIGN_REGISTRY = [
     excludeCampaigns: ['pre_renovation_offer', 'pre_renovation_offer_dec10'],
   },
   // ── Dec 2026 – Jan 2027 campaign · Batch A (templates confirmed by the client 14 Dec 2026) ──
-  // Each reuses the EasySocial account key (es.from). Fill es.campaignId + es.templateId once EasySocial shows
-  // them for the approved template; until then campaign-push refuses to send ("not wired to EasySocial yet").
+  // Each reuses the EasySocial account key (es.from). Templates approved by Meta and API campaigns created 14 Dec 2026:
+  // lastday 24531 · reserve2027 24532 · renew2027 24533 · renew2027_nodate 24534 · referral2027 24535 (template id 4510).
   {
     id: 'lastday_dec15',
     name: 'Last Day – Pre-Renovation',
@@ -89,7 +89,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'offer',
     ends: '2026-12-15T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24531', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-lastday.jpg', name: '{{first_name}}' } },
   },
   {
@@ -100,7 +100,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'offer',
     ends: '2026-12-31T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24532', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-reserve2027.jpg', name: '{{first_name}}' } },
   },
   {
@@ -113,7 +113,7 @@ export const CAMPAIGN_REGISTRY = [
     ends: '2026-12-31T23:59:59+05:30',
     excludeCampaigns: ['renew2027_nodate'],
     needs: ['end_date'],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24533', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', body2: '{{end_date}}', name: '{{first_name}}' } },
   },
   {
@@ -124,7 +124,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'members_marketing',
     ends: '2026-12-31T23:59:59+05:30',
     excludeCampaigns: ['renew2027'],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24534', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', name: '{{first_name}}' } },
   },
   {
@@ -135,7 +135,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'members_marketing',
     ends: '2027-01-10T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24535', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-referral2027.jpg', name: '{{first_name}}' } },
   },
 ];
