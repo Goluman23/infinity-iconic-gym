@@ -67,6 +67,17 @@ export const CAMPAIGN_REGISTRY = [
     ends: '2026-12-15T23:59:59+05:30',
     excludeCampaigns: ['pre_renovation_offer'],
   },
+  {
+    // Same Pre-Renovation Offer, template copy that says "Only till 15 Dec" (approved Dec 2026); EasySocial API campaign 24525.
+    // Used for the IG/EQI register leads Jun–Sep 2025 (client, 12 Dec). Spec lives in ES_CAMPAIGNS.pre_renovation_offer_dec15.
+    id: 'pre_renovation_offer_dec15',
+    name: 'Pre-Renovation Offer API (15 Dec)',
+    aliases: ['pre renovation offer 15 dec', 'prereno dec15', 'pre-renovation offer api (15 dec)'],
+    template: 'infinity_prereno_offer_dec15',
+    rule: 'offer',
+    ends: '2026-12-15T23:59:59+05:30',
+    excludeCampaigns: ['pre_renovation_offer', 'pre_renovation_offer_dec10'],
+  },
 ];
 
 // Build the EasySocial send spec for a campaign that reuses another campaign's account key (see es above).
