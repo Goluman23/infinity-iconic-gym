@@ -67,6 +67,8 @@ ok('record earlier broadcast recipients (deduped, valid only)', r.recorded === 1
   ok('no ids yet → no spec (nothing can be sent)', derivedSpec({ ...d, es: { ...d.es, campaignId: '', templateId: '' } }, base) === null);
   const sp = derivedSpec({ ...d, es: { ...d.es, campaignId: '99001', templateId: '7788' } }, base);
   ok('reuses the account key with the new campaign/template ids + poster header', sp.url === 'https://api.easysocial.in/api/v1/wa-templates/send/KEY/99001/7788' && sp.body.header1.endsWith('/media/infinity-detox-offer.jpg') && sp.body.body1 === '{{first_name}}');
+  const sk = derivedSpec({ ...d, es: { ...d.es, campaignId: '99001', templateId: '7788' } }, base, { after_festive_detox: 'OWNKEY' });
+  ok('per-campaign key from ES_CAMPAIGN_KEYS replaces the base key', sk.url === 'https://api.easysocial.in/api/v1/wa-templates/send/OWNKEY/99001/7788');
 }
 console.log(`${pass}/${pass + fail} campaign push checks passed`);
 if (fail) process.exit(1);

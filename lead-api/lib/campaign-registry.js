@@ -140,12 +140,17 @@ export const CAMPAIGN_REGISTRY = [
   },
 ];
 
-// Build the EasySocial send spec for a campaign that reuses another campaign's account key (see es above).
-export function derivedSpec(c, campaigns) {
+// Build the EasySocial send spec for a campaign from another campaign's spec (see es above).
+// EasySocial gives every API campaign its own send key (the path segment after /send/). Keys live in the
+// Vercel secret ES_CAMPAIGN_KEYS = {"<registry id>": "<key>"} and replace the base campaign's key; without one
+// the base key is kept (older campaigns shared it).
+export function derivedSpec(c, campaigns, keys = {}) {
   if (!c.es) return null;
   const base = campaigns[c.es.from];
   if (!base || !base.url || !c.es.campaignId || !c.es.templateId) return null;
-  const url = base.url.replace(/\/\d+\/\d+\/?$/, `/${c.es.campaignId}/${c.es.templateId}`);
+  let url = base.url.replace(/\/\d+\/\d+\/?$/, `/${c.es.campaignId}/${c.es.templateId}`);
+  const key = keys && keys[c.id];
+  if (key) url = url.replace(/\/send\/[^/]+\/(\d+\/\d+\/?)$/, `/send/${key}/$1`);
   return { ...base, url, body: c.es.body || base.body };
 }
 
