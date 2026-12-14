@@ -183,7 +183,7 @@ export const CAMPAIGN_REGISTRY = [
     ends: '2027-01-15T23:59:59+05:30',
     excludeCampaigns: [],
     needs: ['gifter', 'code'],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24557', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', body2: '{{gifter}}', body3: '{{code}}', header1: 'https://api.eqiconic.com/media/infinity-giftpass-delivery.jpg', name: '{{first_name}}' } },
   },
   {
@@ -207,7 +207,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'direct',
     ends: '2027-01-01T12:00:00+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24558', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', body2: '7:00 AM', name: '{{first_name}}' } },
   },
   {
@@ -254,7 +254,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'winback',
     ends: '2027-01-10T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24559', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-quittersday.jpg', name: '{{first_name}}' } },
   },
   {
@@ -265,7 +265,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'winback',
     ends: '2026-12-31T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24560', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', body2: 'the New Year Special prices', header1: 'https://api.eqiconic.com/media/infinity-lastcall.jpg', name: '{{first_name}}' } },
   },
   {
@@ -276,7 +276,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'winback',
     ends: '2027-01-10T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24561', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', body2: 'our 2027 joining bonuses', header1: 'https://api.eqiconic.com/media/infinity-lastcall.jpg', name: '{{first_name}}' } },
   },
 ];
