@@ -94,10 +94,10 @@ export function offerAt(now = new Date(), lang = 'en') {
 // Offers for existing members (renewal, referral). Same IST inclusive dates. Used by the concierge
 // renewal / referral replies; never shown to non-members as an acquisition offer.
 export const MEMBER_OFFERS = [
-  { key: 'renew18', start: '2026-12-16', end: '2026-12-31', endLabel: '31 Dec',
+  { key: 'renew18', start: '2026-12-15', end: '2026-12-31', endLabel: '31 Dec',
     en: 'Renew on the 18-month plan before 31 Dec and get 1 extra month free',
     hinglish: '31 Dec se pehle 18-month plan par renew karein aur 1 extra mahina free paayein' },
-  { key: 'referral2027', start: '2026-12-16', end: '2027-01-10', endLabel: '10 Jan',
+  { key: 'referral2027', start: '2026-12-15', end: '2027-01-10', endLabel: '10 Jan',
     en: 'When someone you refer joins before 10 Jan, you get 1 extra month on your membership',
     hinglish: 'Aapke refer kiye dost 10 Jan se pehle join karein, toh aapki membership mein 1 extra mahina judega' },
 ];

@@ -100,10 +100,10 @@ function offerAt(now = new Date(), lang = 'en') {
 // Offers for existing members (renewal, referral). Same IST inclusive dates. Used by the concierge
 // renewal / referral replies; never shown to non-members as an acquisition offer.
 const MEMBER_OFFERS = [
-  { key: 'renew18', start: '2026-12-16', end: '2026-12-31', endLabel: '31 Dec',
+  { key: 'renew18', start: '2026-12-15', end: '2026-12-31', endLabel: '31 Dec',
     en: 'Renew on the 18-month plan before 31 Dec and get 1 extra month free',
     hinglish: '31 Dec se pehle 18-month plan par renew karein aur 1 extra mahina free paayein' },
-  { key: 'referral2027', start: '2026-12-16', end: '2027-01-10', endLabel: '10 Jan',
+  { key: 'referral2027', start: '2026-12-15', end: '2027-01-10', endLabel: '10 Jan',
     en: 'When someone you refer joins before 10 Jan, you get 1 extra month on your membership',
     hinglish: 'Aapke refer kiye dost 10 Jan se pehle join karein, toh aapki membership mein 1 extra mahina judega' },
 ];
@@ -195,7 +195,12 @@ function fastRules(message) {
     interested: /^(yes+|yes please|yes,? i'?m interested|yes interested|i'?m interested|i am interested|interested|haan+|han|haan ji|ji haan|ji|ok interested|claim|claim offer|i want (this|the|that) offer|offer chahiye|mujhe offer chahiye|book (my|the) offer)[!. 👍🙂]*$/,
     price: /\b(price|prices|pricing|how much|fee|fees|kitn[aei]|cost|charges?|rate|package|membership (fee|cost|price))\b/,
     // Quick-reply buttons on the Dec 2026 – Jan 2027 WhatsApp templates (exact button text, both languages).
-    btnInterested: /^(lock my price|price lock karein|reserve my spot|spot reserve karein|join together|saath join karein|join now|abhi join karein|i'?m in|main ready hoon|gift a membership|membership gift karein|save my spot|spot save karein)[!. 👍🙂]*$/,
+    btnInterested: /^(lock my price|price lock karein|reserve my spot|spot reserve karein|join together|saath join karein|join now|abhi join karein|i['’]?m in|main ready hoon|gift a membership|membership gift karein|save my spot|spot save karein)[!. 👍🙂]*$/,
+    btnDirections: /^(get directions|directions|location bhejo|rasta batao)[!. 👍🙂]*$/,
+    btnCantMake: /^(can['’]?t make it|cannot make it|nahi aa (paunga|paungi|payenge))[!. 🙏]*$/,
+    btnReport: /^report[!. ]*$/,
+    btnBook: /^(book (my )?first session|first session book karein)[!. 👍🙂]*$/,
+    btnCallGym: /^(call the gym|call me now|gym ko call karein)[!. 👍🙂]*$/,
     btnOffer: /^(know more|details chahiye|tell me more|more details)[!. ?👍🙂]*$/,
     btnRenewal: /^(renew now|renew karein|renew my membership|i want to renew)[!. 👍🙂]*$/,
     btnReferral: /^(refer a friend|dost refer karein|i want to refer( a friend)?)[!. 👍🙂]*$/,
@@ -219,6 +224,11 @@ function fastRules(message) {
   else if (RX.btnRenewal.test(m)) intent = 'renewal';
   else if (RX.btnReferral.test(m)) intent = 'referral';
   else if (RX.btnOffer.test(m)) intent = 'offer';
+  else if (RX.btnDirections.test(m)) intent = 'location';
+  else if (RX.btnCantMake.test(m)) intent = 'cant_make_it';
+  else if (RX.btnReport.test(m)) intent = 'scan_report';
+  else if (RX.btnBook.test(m)) intent = 'book_session';
+  else if (RX.btnCallGym.test(m)) intent = 'callback';
   else if (RX.interested.test(m) || RX.btnInterested.test(m)) intent = 'interested';
   else if (sharedPhone) { intent = 'phone_shared'; w = when(m.replace(/(?:\+?91[\s-]*)?[6-9](?:[\s-]*\d){9}/, ' ')); }
   else if (RX.callback.test(m)) intent = 'callback';
