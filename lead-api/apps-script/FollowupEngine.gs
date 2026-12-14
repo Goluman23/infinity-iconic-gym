@@ -51,13 +51,13 @@ const CAMPAIGNS = [
   // Client: said "till 30 Nov" first, then extended (26 Nov) till 10 Dec and finally (4 Dec) till 15 Dec. Two windows: the first says 30 Nov,
   // from 1 Dec the same offer says 15 Dec. To change the dates, edit end + endLabel on these two lines.
   { key: 'prereno', start: '2026-11-26', end: '2026-11-30', endLabel: '30 Nov', emoji: '🔥', pricesQuoted: true, name: PRERENO_NAME, offer: PRERENO_OFFER },
-  { key: 'prereno_ext', start: '2026-12-01', end: '2026-12-15', endLabel: '15 Dec', emoji: '🔥', pricesQuoted: true, name: PRERENO_NAME, offer: PRERENO_OFFER,
+  { key: 'prereno_ext', start: '2026-12-01', end: '2026-12-13', endLabel: '13 Dec', emoji: '🔥', pricesQuoted: true, name: PRERENO_NAME, offer: PRERENO_OFFER,
     bullets: { en: ['✅ 18 months: ₹22,222', '✅ 9 months: ₹14,444'], hinglish: ['✅ 18 mahine: ₹22,222', '✅ 9 mahine: ₹14,444'] } },
   // wedding window (11–15 Dec) dropped: the Pre-Renovation Offer runs to 15 Dec.
   // ── Dec 2026 – Jan 2027 campaign (decided 14 Dec 2026; Batch A templates confirmed by the client) ──
   // Phase 2 · New Year Special (client brief 14 Dec 2026): published prices before Infinity's big upgrade, the 2027 Blueprint,
   // start any day till 15 Jan, backed by the Accountability Promise. Prices ARE quoted (they are in the ads). Key stays reserve2027.
-  { key: 'reserve2027', start: '2026-12-16', end: '2026-12-31', endLabel: '31 Dec', emoji: '✨', pricesQuoted: true, name: { en: 'New Year Special', hinglish: 'New Year Special' },
+  { key: 'reserve2027', start: '2026-12-14', end: '2026-12-31', endLabel: '31 Dec', emoji: '✨', pricesQuoted: true, name: { en: 'New Year Special', hinglish: 'New Year Special' },
     bullets: { en: ['✅ 3 months ₹12,000 · 6 months ₹18,000 · 12 months ₹24,000 (+ 5% GST)', '✅ Start any day till 15 Jan', '✅ 2027 Blueprint: body-composition scan, diet plan, PT sessions on select plans', '🛡️ Accountability Promise: pro-rata refund if we don’t deliver a promised service (T&C apply)'],
                hinglish: ['✅ 3 mahine ₹12,000 · 6 mahine ₹18,000 · 12 mahine ₹24,000 (+ 5% GST)', '✅ 15 Jan tak kabhi bhi start karein', '✅ 2027 Blueprint: body-composition scan, diet plan, select plans par PT sessions', '🛡️ Accountability Promise: promise ki service na milne par pro-rata refund (T&C)'] },
     offer: { en: 'New Year Special, before Infinity’s big upgrade: 3 months ₹12,000 · 6 months ₹18,000 · 12 months ₹24,000 (+ 5% GST). Join in December, start any day till 15 Jan, and get the 2027 Blueprint (body-composition scan, personalised diet plan, PT sessions on select plans). Backed by the Infinity Accountability Promise: if we don’t deliver a service we promise, you get a pro-rata refund (subject to terms)',
@@ -198,13 +198,13 @@ function fastRules(message) {
   }
 
   const RX = {
-    callback: /\b(call ?me|call back|callback|ring me|phone (kar|karo|karna|kijiye)|call (kar|karo|karna|kijiye|karein|karu|kar sakte)|mujhe call)\b/,
+    callback: /\b(please call|call please|pls call|give me a call|call kar ?do|call back karo|call chahiye|call kariye|call me|call back|callback|ring me|phone (kar|karo|karna|kijiye)|call (kar|karo|karna|kijiye|karein|karu|kar sakte)|mujhe call)\b/,
     visit: /\b(aa(u|o)nga|aa(u|o)ngi|aayenge|aaenge|aa (raha|rahi|rahe)|aata (hu|hoon)|aati (hu|hoon)|pahunch\w*|i'?ll come|we'?ll come|will come|i'?ll visit|we'?ll visit|will visit|will drop|i'?ll drop|drop (in|by)|come (by|over|today|tomorrow|in the)|coming (today|tomorrow|tonight|in the|at|on|this|next|around|by))\b/,
     human: /\b(human|real person|agent|manager|koi hai|baat kar(ni|na)|talk to (someone|the team|a person|team))\b/,
     timing: /\b(baje|timing|timings|time kya|kab (khul|band)|open|close)\b/,
     optout: /\b(stop|stop promotions|unsubscribe|not interested|no thanks|don'?t message|band karo|mat bhejo|nahi chahiye|interest nahi)\b/,
     interested: /^(yes+|yes please|yes,? i'?m interested|yes interested|i'?m interested|i am interested|interested|haan+|han|haan ji|ji haan|ji|ok interested|claim|claim offer|i want (this|the|that) offer|offer chahiye|mujhe offer chahiye|book (my|the) offer)[!. 👍🙂]*$/,
-    price: /\b(price|prices|pricing|how much|fee|fees|kitn[aei]|cost|charges?|rate|package|membership (fee|cost|price))\b/,
+    price: /\b(price|prices|pricing|prise|prize list|pric|prce|how much|fee|fees|fess|fes|kitn[aei]|cost|costs|charges?|rate|rates|package|packages|plans?|plan details|membership|memberships|tariff|subscription|monthly|yearly|quarterly|admission fee|registration fee)\b/,
     // Quick-reply buttons on the Dec 2026 – Jan 2027 WhatsApp templates (exact button text, both languages).
     btnInterested: /^(lock my price|price lock karein|reserve my spot|spot reserve karein|join now|abhi join karein|i['’]?m in|main ready hoon)[!. 👍🙂]*$/,
     btnDayZero: /^(save my spot|spot save karein)[!. 👍🙂]*$/,
@@ -217,17 +217,19 @@ function fastRules(message) {
     btnCallGym: /^(call the gym|call me now|gym ko call karein)[!. 👍🙂]*$/,
     btnOffer: /^(know more|details chahiye|tell me more|more details)[!. ?👍🙂]*$/,
     // Everyday first messages from new people (Instagram / WhatsApp / ad clicks): answered without the AI.
-    greet: /^(hi+|hii+|hey+|hello+|helo|hlo|hellow|namaste|namaskar|hii there|hi there|hello there|good (morning|afternoon|evening)|gm|hey there|yo)[!. 👋🙂🙏]*$/,
-    adClick: /(more info|more information|info on this|details on this|know more about (this|the gym|membership)|tell me (more|about)|details (chahiye|bhejo|send)|send details|i want details)/,
+    greet: /^(hi+|hii+|hie|hy|hai|hey+|heyy+|hello+|helo|hllo|hlo|hlw|hellow|hola|namaste|namaskar|ram ram( ji)?|radhe radhe|jai shree (krishna|ram)|sat sri akal|hi there|hello there|hey there|good (morning|afternoon|evening)|gm|yo|hi sir|hello sir|hi mam|hello mam|info|details|information|enquiry|inquiry)[!.,? 👋🙂🙏]*$/,
+    adClick: /(saw (your|the) (ad|post|reel|video)|from (instagram|facebook|your ad)|more info|more information|info on this|details on this|know more about (this|the gym|membership)|tell me (more|about)|details (chahiye|bhejo|send)|send details|i want details)/,
     location: /\b(location|address|kaha(n)? (hai|ho|pe)|kidhar|where (is|are) (the gym|you|it)|which sector|map link|location bhejo|address bhejo)\b/,
-    hours: /\b(timing|timings|time kya|kab (khul|band)|opening (time|hours)|closing time|gym hours|kitne baje (khul|band)|open (on )?(sunday|today|tomorrow)|are you open)\b/,
+    hours: /(\btiming|\btimings|time kya|kab (khul|band)|khulta|khulti|khulega|band hota|opening (time|hours)|open time|closing time|close time|gym hours|kitne baje|what time|(sunday|saturday|today|tomorrow|aaj|kal) open|open (on )?(sunday|saturday|today|tomorrow)|are you open|is (the )?gym open|(morning|evening|subah|shaam) (batch|time|slot))/,
     offerQ: /\b(offer|offers|discount|deal|scheme|promo|new year special)\b/,
     classesQ: /\b(zumba|yoga|crossfit|hyrox|group class(es)?|ladies batch|female trainer|women batch|classes)\b/,
     facilitiesQ: /\b(parking|steam|shower|locker|changing room|air.?conditioned|facilities|amenities)\b/,
     complaintish: /\b(not|nahi|nhi|never|broken|issue|problem|dirty|bad|worst|rude|refund|cancel|complain|kharab|band (tha|hai)|working)\b/,
-    trialQ: /\b(trial|free session|free trial|demo session|first session free|try (the gym|once))\b/,
-    joinQ: /\b(i want to join|i wanna join|want to join|wanna join|join karna (hai|chahta|chahti)|join karni hai|membership (lena|leni) (hai|chahta|chahti)|interested in (joining|the membership|membership)|how (do|can) i join|ready to join)\b/,
+    trialQ: /\b(trial|free session|free trial|demo|demo session|trial class|first session free|try (the gym|once))\b/,
+    joinQ: /\b(admission (lena|leni|karna|karwana|chahiye)|registration (karna|karwana)|enroll|enrol|sign me up|i want to join|i wanna join|want to join|wanna join|join karna (hai|chahta|chahti)|join karni hai|membership (lena|leni) (hai|chahta|chahti)|interested in (joining|the membership|membership)|how (do|can) i join|ready to join)\b/,
     ack: /^(thanks?|thank you|thank u|thx|ty|tysm|shukriya|dhanyavad|ok+|okay|okk+|k|done|sure|great|nice|cool|👍|🙏|🙂|😊|👌|❤️|🔥)[!. 👍🙏🙂]*$/,
+    prereno: /(pre.?reno|renovation (offer|wala|price)|22,?222|14,?444|15,?000|15k|old (offer|price)|purana offer|last (offer|price))/,
+    renewQ: /\b(renew|renewal|renewing|membership (extend|badhana|badhani)|expir(e|ed|ing|y)|khatam ho (raha|rahi|gaya|gayi))/,
     btnRenewal: /^(renew now|renew karein|renew my membership|i want to renew)[!. 👍🙂]*$/,
     btnReferral: /^(refer a friend|dost refer karein|i want to refer( a friend)?)[!. 👍🙂]*$/,
   };
@@ -259,6 +261,7 @@ function fastRules(message) {
   else if (RX.btnReport.test(m)) intent = 'scan_report';
   else if (RX.btnBook.test(m)) intent = 'book_session';
   else if (RX.btnCallGym.test(m)) intent = 'callback';
+  else if (RX.prereno.test(m) && !RX.complaintish.test(m)) intent = 'prereno';
   else if (RX.interested.test(m) || RX.btnInterested.test(m)) intent = 'interested';
   else if (sharedPhone) { intent = 'phone_shared'; w = when(m.replace(/(?:\+?91[\s-]*)?[6-9](?:[\s-]*\d){9}/, ' ')); }
   else if (RX.callback.test(m)) intent = 'callback';
@@ -266,7 +269,8 @@ function fastRules(message) {
   else if (slotOnly(m)) { intent = 'visit_plan'; w = when(m); }
   else if (RX.human.test(m)) intent = 'human';
   else if (RX.joinQ.test(m)) intent = 'interested';
-  else if (RX.price.test(m) && !RX.timing.test(m)) intent = 'price';
+  else if (short && RX.renewQ.test(m)) intent = 'renewal';
+  else if (RX.price.test(m) && !RX.timing.test(m) && !/\b(freeze|pause|hold|transfer|cancel|refund|my membership|meri membership|mera membership|attendance|card|invoice|receipt)\b/.test(m)) intent = 'price';
   // Quick answers only for short, plain questions; longer or unhappy messages go to the AI (complaint, specifics).
   else if (short && RX.trialQ.test(m)) intent = 'trial';
   else if (short && RX.offerQ.test(m)) intent = 'offer';
