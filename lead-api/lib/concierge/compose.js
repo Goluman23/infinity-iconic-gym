@@ -1,4 +1,4 @@
-import { offerAt, holidayNotice, memberOfferAt } from '../calendar.js';
+import { offerAt, holidayNotice, memberOfferAt, DAY_ZERO } from '../calendar.js';
 // Compose the reply from approved templates, decide whether to hand over
 // to the team, and whether the front desk needs an alert.
 // ─── Edit these when details change ───────────────────────────────────────
@@ -93,7 +93,13 @@ export function compose(j, now = new Date()) {
         ? `Bahut badhiya${first ? ' ' + first : ''} 🙌 Apne dost ka *naam* aur *mobile number* yahin bhej dijiye — hamari team unhe invite karegi.${r ? `\n\n🎁 ${r.text}.` : ''}\n\nYa unhe desk par aapka naam batane ko kahiye.`
         : `Love that${first ? ', ' + first : ''} 🙌 Just send your friend's *name* and *mobile number* here and our team will invite them.${r ? `\n\n🎁 ${r.text}.` : ''}\n\nOr ask them to mention your name at the desk.`;
     },
-    // Day Zero / gift-pass template buttons
+    // Day Zero / gift-pass / together template buttons
+    dayzero_rsvp: () => (H ? `Aapki jagah pakki${first ? ' ' + first : ''} 🎆 *Day Zero* — *${DAY_ZERO.dateLabel}, ${DAY_ZERO.time}*.\n\n✅ Saal ki shuruaat ek group workout se\n✅ Sabke liye free body-composition scan\n✅ Dost ko saath laaiye — bas uska naam yahin likh dijiye\n\n31 Dec ko hum reminder bhejenge.\n\n📍 ${ADDRESS}`
+                           : `You're on the list${first ? ', ' + first : ''} 🎆 *Day Zero* — *${DAY_ZERO.dateLabel}, ${DAY_ZERO.time}*.\n\n✅ An early group workout to kick off the year\n✅ A free body-composition scan for everyone\n✅ Bring a friend — just send their name here\n\nWe'll send you a reminder on 31 Dec.\n\n📍 ${ADDRESS}`),
+    giftpass: () => (H ? `Kya khoobsurat gift hai${first ? ' ' + first : ''} 🎁 Bas yeh bhej dijiye:\n1️⃣ Jinhe gift karna hai unka *naam* aur *mobile number*\n2️⃣ Kaunsa plan (3, 6 ya 12 mahine)\n\nHamari team aapko call karke payment link bhejegi, aur hum unhe aapke naam se personal message bhejenge. Woh 1 Jan se kabhi bhi start kar sakte hain.`
+                       : `What a lovely gift${first ? ', ' + first : ''} 🎁 Just send us:\n1️⃣ The *name* and *mobile number* of the person you're gifting\n2️⃣ Which plan (3, 6 or 12 months)\n\nOur team will call you with a secure payment link, and we'll send them a personal message from you. They can start any day from 1 Jan.`),
+    together: () => (H ? `Saath mein fit — badhiya${first ? ' ' + first : ''} 💪 Apne partner, sibling, parent ya dost ka *naam* aur *mobile number* yahin bhejiye.\n\nAap *dono* ko milega 2027 Blueprint aur har mahine ek joint PT session. Hamari team couple/family plan ke saath aapko call karegi — offer *1 Jan* tak.`
+                       : `Training together — love it${first ? ', ' + first : ''} 💪 Send your partner's, sibling's, parent's or friend's *name* and *mobile number* here.\n\nYou *both* get the 2027 Blueprint and a joint PT session every month. Our team will call you with the couple/family plan — available till *1 Jan*.`),
     cant_make_it: () => (H ? `Koi baat nahi${first ? ' ' + first : ''} 🙏 Aapka free body-composition scan pending rahega — bataiye kab aa sakte hain, hum naya slot rakh denge.\n\n🕔 ${HOURS}`
                            : `No problem${first ? ', ' + first : ''} 🙏 Your free body-composition scan stays open — just tell us when suits you and we'll set a new slot.\n\n🕔 ${HOURS}`),
     scan_report: () => (H ? `Shukriya${first ? ' ' + first : ''} 💪 Hamare coach aapka scan report yahin samjhayenge aur batayenge pehle kis par focus karna hai — jaldi reply karenge.\n\nAbhi baat karni ho to *${DESK}*.`
@@ -125,8 +131,8 @@ export function compose(j, now = new Date()) {
   const intent = T[j.intent] ? j.intent : 'unclear';
   const message = T[intent]();
   // referral stays with the bot (it asks for the friend's number next); renewal goes to the desk.
-  const HANDOFF = ['interested', 'callback', 'phone_shared', 'renewal', 'member_service', 'complaint', 'human', 'scan_report'];
-  const ALERT = ['interested', 'visit_plan', 'callback', 'phone_shared', 'renewal', 'referral', 'member_service', 'complaint', 'human', 'scan_report', 'cant_make_it', 'book_session'];
+  const HANDOFF = ['interested', 'callback', 'phone_shared', 'renewal', 'member_service', 'complaint', 'human', 'scan_report', 'giftpass', 'together'];
+  const ALERT = ['interested', 'visit_plan', 'callback', 'phone_shared', 'renewal', 'referral', 'member_service', 'complaint', 'human', 'scan_report', 'cant_make_it', 'book_session', 'dayzero_rsvp', 'giftpass', 'together'];
 
   const lead_attributes = {
     inf_intent: intent,
@@ -137,6 +143,9 @@ export function compose(j, now = new Date()) {
     ...(HANDOFF.includes(intent) ? { inf_handoff: 'yes' } : {}),
     ...(intent === 'optout' ? { inf_optout: 'yes' } : {}),
     ...(intent === 'interested' ? { inf_offer_interest: OFFER ? OFFER.key : 'yes' } : {}),
+    ...(intent === 'dayzero_rsvp' ? { inf_dayzero: 'yes' } : {}),
+    ...(intent === 'giftpass' ? { inf_offer_interest: 'giftpass' } : {}),
+    ...(intent === 'together' ? { inf_offer_interest: 'together2027' } : {}),
   };
 
   return {

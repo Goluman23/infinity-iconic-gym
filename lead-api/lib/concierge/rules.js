@@ -55,7 +55,10 @@ export function fastRules(message) {
     interested: /^(yes+|yes please|yes,? i'?m interested|yes interested|i'?m interested|i am interested|interested|haan+|han|haan ji|ji haan|ji|ok interested|claim|claim offer|i want (this|the|that) offer|offer chahiye|mujhe offer chahiye|book (my|the) offer)[!. 👍🙂]*$/,
     price: /\b(price|prices|pricing|how much|fee|fees|kitn[aei]|cost|charges?|rate|package|membership (fee|cost|price))\b/,
     // Quick-reply buttons on the Dec 2026 – Jan 2027 WhatsApp templates (exact button text, both languages).
-    btnInterested: /^(lock my price|price lock karein|reserve my spot|spot reserve karein|join together|saath join karein|join now|abhi join karein|i['’]?m in|main ready hoon|gift a membership|membership gift karein|save my spot|spot save karein)[!. 👍🙂]*$/,
+    btnInterested: /^(lock my price|price lock karein|reserve my spot|spot reserve karein|join now|abhi join karein|i['’]?m in|main ready hoon)[!. 👍🙂]*$/,
+    btnDayZero: /^(save my spot|spot save karein)[!. 👍🙂]*$/,
+    btnGift: /^(gift a membership|membership gift karein)[!. 👍🙂🎁]*$/,
+    btnTogether: /^(join together|saath join karein)[!. 👍🙂]*$/,
     btnDirections: /^(get directions|directions|location bhejo|rasta batao)[!. 👍🙂]*$/,
     btnCantMake: /^(can['’]?t make it|cannot make it|nahi aa (paunga|paungi|payenge))[!. 🙏]*$/,
     btnReport: /^report[!. ]*$/,
@@ -84,6 +87,9 @@ export function fastRules(message) {
   else if (RX.btnRenewal.test(m)) intent = 'renewal';
   else if (RX.btnReferral.test(m)) intent = 'referral';
   else if (RX.btnOffer.test(m)) intent = 'offer';
+  else if (RX.btnDayZero.test(m)) intent = 'dayzero_rsvp';
+  else if (RX.btnGift.test(m)) intent = 'giftpass';
+  else if (RX.btnTogether.test(m)) intent = 'together';
   else if (RX.btnDirections.test(m)) intent = 'location';
   else if (RX.btnCantMake.test(m)) intent = 'cant_make_it';
   else if (RX.btnReport.test(m)) intent = 'scan_report';
