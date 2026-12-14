@@ -43,8 +43,12 @@ export function parseContactName(raw) {
 // contacts: [{ name, phone, tags: ['SUPPRESS_OPT_OUT', …], segment: 'Active Members' | 'Inactive Members' | 'Enquiry' | '' }]
 // campaign: 'offer' (Diwali/Detox acquisition) · 'winback' (Detox to lapsed) · 'members' (hours reminder, greeting)
 // · 'members_marketing' (marketing to active members, e.g. renewal/referral offers: opt-outs dropped)
+// · 'all_marketing' (members and non-members alike, e.g. Day Zero invite: opt-outs dropped)
+// · 'direct' (one-to-one utility sends the person asked for, e.g. gift delivery, scan report: no membership or opt-out filter)
 // Returns { send: [{ phone, first_name, segment, source }], skipped: [{ phone, name, reason }] }.
 const SUPPRESS = ['SUPPRESS_OPT_OUT', 'SUPPRESS_MARKETING'];
+// Per-person template values a send list may carry (renewal end date, gift pass, Day Zero scan summary).
+export const VAR_FIELDS = ['end_date', 'gifter', 'code', 'summary'];
 const INTERNAL = new Set(['919953004008', '919953005008']); // gym desk + WhatsApp bot numbers
 
 export function buildSendList(contacts, campaign, { exclude = [] } = {}) {
@@ -62,8 +66,10 @@ export function buildSendList(contacts, campaign, { exclude = [] } = {}) {
     seen.add(phone);
     if (INTERNAL.has(phone) || /^infinity gym$|test/i.test(p.full)) { skip('internal / test'); continue; }
     if (excl.has(phone)) { skip('already sent / excluded'); continue; }
-    if (campaign !== 'members' && tags.some(t => SUPPRESS.includes(t))) { skip('opted out'); continue; }
-    if (campaign === 'members' || campaign === 'members_marketing') {
+    if (campaign !== 'members' && campaign !== 'direct' && tags.some(t => SUPPRESS.includes(t))) { skip('opted out'); continue; }
+    if (campaign === 'all_marketing' || campaign === 'direct') {
+      // no membership filter
+    } else if (campaign === 'members' || campaign === 'members_marketing') {
       if (!isActive) { skip('not an active member'); continue; }
     } else if (campaign === 'winback') {
       if (isActive) { skip('active member'); continue; }
@@ -71,7 +77,8 @@ export function buildSendList(contacts, campaign, { exclude = [] } = {}) {
       if (isActive) { skip('active member'); continue; }
       if (p.codes.includes('YC') && !isInactive) { skip("trainer's client (YC) — not in Inactive Members"); continue; }
     }
-    send.push({ phone, first_name: p.first || 'there', segment: c.segment || '', source: p.codes.join(' '), ...(c.end_date ? { end_date: String(c.end_date) } : {}) });
+    const extra = Object.fromEntries(VAR_FIELDS.filter(k => c[k] != null && c[k] !== '').map(k => [k, String(c[k])]));
+    send.push({ phone, first_name: p.first || 'there', segment: c.segment || '', source: p.codes.join(' '), ...extra });
   }
   return { send, skipped };
 }

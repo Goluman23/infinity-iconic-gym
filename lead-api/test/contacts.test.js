@@ -55,5 +55,17 @@ ok('CSV parse with quoted fields + tags', rows.length === 2 && rows[0].tags.leng
   ok('members_marketing: opt-out + non-member skipped', r.skipped.some(x => x.reason === 'opted out') && r.skipped.some(x => x.reason === 'not an active member'));
   ok('plain members rule unchanged (service messages still reach opted-out members)', buildSendList(M, 'members').send.length === 2);
 }
+{
+  const mixed = [
+    { name: 'Asha IF', phone: '9811100101', segment: 'Active Members' },
+    { name: 'Ravi WE', phone: '9811100102', segment: 'Enquiry' },
+    { name: 'Opt Out', phone: '9811100103', segment: 'Enquiry', tags: ['SUPPRESS_OPT_OUT'] },
+    { name: 'Gift Receiver', phone: '9811100104', gifter: 'Rahul', code: 'INF27-1', tags: ['SUPPRESS_MARKETING'] },
+  ];
+  const a = buildSendList(mixed, 'all_marketing');
+  ok('all_marketing: members and leads, opt-outs dropped', a.send.length === 2 && a.skipped.filter(x => x.reason === 'opted out').length === 2);
+  const d = buildSendList(mixed.slice(3), 'direct');
+  ok('direct: no opt-out/membership filter, gift fields carried', d.send.length === 1 && d.send[0].gifter === 'Rahul' && d.send[0].code === 'INF27-1');
+}
 console.log(`${pass}/${pass + fail} contact checks passed`);
 if (fail) process.exit(1);
