@@ -236,6 +236,20 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
     b = await B(btn, '2026-12-31');
     ok(`"${btn}" → callback with the desk number`, b.intent === 'callback' && /99530 04008/.test(b.reply));
   }
+  // New people messaging cold (Instagram / WhatsApp / ad click): instant replies, no AI
+  for (const [msg, want] of [['Hi', 'greeting'], ['hello', 'greeting'], ['Hello! Can I get more info on this?', 'greeting'], ['any offer?', 'offer'],
+      ['location', 'location'], ['address bhejo', 'location'], ['timing', 'timings'], ['are you open on sunday', 'timings'], ['is there free trial', 'trial'],
+      ['zumba classes hai?', 'classes'], ['parking available?', 'facilities'], ['ok', 'thanks'], ['👍', 'thanks'], ['thank you', 'thanks'],
+      ['I want to join', 'interested'], ['join karna hai', 'interested'], ['how much is the fee', 'price']]) {
+    b = await B(msg, '2026-12-20');
+    ok(`new person "${msg}" → ${want} (no AI)`, b.intent === want);
+  }
+  b = await B('Hi', '2026-12-20');
+  ok('greeting shows the New Year Special as short bullets', /New Year Special\* — only till \*31 Dec\*\n✅ 3 months ₹12,000/.test(b.reply) && b.reply.length < 600);
+  b = await B('price', '2026-12-20');
+  ok('price reply is bullets, not one long paragraph', /\n✅ Start any day till 15 Jan\n/.test(b.reply) && b.reply.length < 650);
+  b = await B('not interested in the offer', '2026-12-20');
+  ok('"not interested in the offer" is still an opt-out', b.intent === 'optout');
   for (const r of ['book_session', 'cant_make_it', 'scan_report']) {
     const out = (await handleMessage({ intent: r, message: '' }, { now: at('2027-01-01'), classifyImpl: noAI })).out;
     ok(`${r} reply has no price`, !/₹|\d{2},\d{3}/.test(out.reply));
