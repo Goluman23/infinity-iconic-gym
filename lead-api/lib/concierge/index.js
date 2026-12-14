@@ -32,7 +32,7 @@ export function readParams(p) {
 // Bot blocks that must follow the calendar (offer, price, hours) ask for their reply by intent:
 //   …/api/es/concierge?key=…&intent=offer&message=[last_message]&platform=instagram
 // so the text always comes from lib/calendar.js instead of being typed into EasySocial.
-export const FIXED_INTENTS = ['offer', 'price', 'timings', 'location', 'greeting', 'classes', 'facilities'];
+export const FIXED_INTENTS = ['offer', 'price', 'timings', 'location', 'greeting', 'classes', 'facilities', 'book_session', 'cant_make_it', 'scan_report'];
 
 // Automated messages (Meta/Facebook/WhatsApp confirmation codes, OTPs, bank/delivery alerts)
 // sometimes land on the gym's WhatsApp number. Don't reply, don't log a lead, don't alert the desk.

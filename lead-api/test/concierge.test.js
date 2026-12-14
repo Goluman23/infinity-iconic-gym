@@ -209,6 +209,27 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   ok('"Call me" button still → callback', b.intent === 'callback');
   b = await B('Stop promotions', '2026-12-15');
   ok('"Stop promotions" still → opt-out', b.intent === 'optout');
+  // Batch B–D buttons (14 Dec templates)
+  for (const btn of ['Join together', 'Gift a membership', 'Save my spot', 'Join now', "I'm in", 'I’m in']) {
+    b = await B(btn, '2026-12-20');
+    ok(`"${btn}" → interested, desk alerted`, b.intent === 'interested' && b.alert);
+  }
+  b = await B('Get directions', '2026-12-31');
+  ok('"Get directions" → address + map link', b.intent === 'location' && /Sector 86/.test(b.reply) && /google\.com\/maps/.test(b.reply));
+  b = await B("Can't make it", '2026-12-31');
+  ok('"Can\'t make it" → keeps the scan open, asks for a new slot, alerts desk', b.intent === 'cant_make_it' && /new slot/.test(b.reply) && b.alert);
+  b = await B('REPORT', '2027-01-01');
+  ok('"REPORT" → coach explains the scan, handed to the desk', b.intent === 'scan_report' && /coach/.test(b.reply) && b.alert && b.response.lead_attributes.inf_handoff === 'yes');
+  b = await B('Book first session', '2027-01-02');
+  ok('"Book first session" → asks when, shows address, alerts desk', b.intent === 'book_session' && /first session/.test(b.reply) && /Sector 86/.test(b.reply) && b.alert);
+  for (const btn of ['Call the gym', 'Call me now']) {
+    b = await B(btn, '2026-12-31');
+    ok(`"${btn}" → callback with the desk number`, b.intent === 'callback' && /99530 04008/.test(b.reply));
+  }
+  for (const r of ['book_session', 'cant_make_it', 'scan_report']) {
+    const out = (await handleMessage({ intent: r, message: '' }, { now: at('2027-01-01'), classifyImpl: noAI })).out;
+    ok(`${r} reply has no price`, !/₹|\d{2},\d{3}/.test(out.reply));
+  }
   b = await B('Know more', '2027-01-02');
   ok('1–3 Jan → Day Zero window', /Day Zero/.test(b.reply) && /3 Jan/.test(b.reply));
   b = await B('Know more', '2027-01-07');

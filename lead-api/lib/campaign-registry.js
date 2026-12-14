@@ -148,7 +148,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'winback',
     ends: '2026-12-31T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24551', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-nyspecial.jpg', name: '{{first_name}}' } },
   },
   {
@@ -159,7 +159,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'winback',
     ends: '2027-01-01T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24552', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-together2027.jpg', name: '{{first_name}}' } },
   },
   {
@@ -170,7 +170,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'members_marketing',
     ends: '2027-01-01T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24553', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-giftpass-offer.jpg', name: '{{first_name}}' } },
   },
   {
@@ -195,7 +195,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'all_marketing',
     ends: '2026-12-31T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24554', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', body2: '7:00 AM', header1: 'https://api.eqiconic.com/media/infinity-dayzero-invite.jpg', name: '{{first_name}}' } },
   },
   {
@@ -232,7 +232,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'winback',
     ends: '2027-01-03T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24555', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', body2: 'tonight at midnight', body3: 'an extra PT session', header1: 'https://api.eqiconic.com/media/infinity-dayzero-bonus.jpg', name: '{{first_name}}' } },
   },
   {
@@ -243,7 +243,7 @@ export const CAMPAIGN_REGISTRY = [
     rule: 'winback',
     ends: '2027-01-10T23:59:59+05:30',
     excludeCampaigns: [],
-    es: { from: 'after_festive_detox', campaignId: '', templateId: '',
+    es: { from: 'after_festive_detox', campaignId: '24556', templateId: '4510',
       body: { mobileNumber: '{{phone}}', body1: '{{first_name}}', header1: 'https://api.eqiconic.com/media/infinity-quitproof.jpg', name: '{{first_name}}' } },
   },
   {
