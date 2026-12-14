@@ -65,6 +65,18 @@ export function fastRules(message) {
     btnBook: /^(book (my )?first session|first session book karein)[!. 👍🙂]*$/,
     btnCallGym: /^(call the gym|call me now|gym ko call karein)[!. 👍🙂]*$/,
     btnOffer: /^(know more|details chahiye|tell me more|more details)[!. ?👍🙂]*$/,
+    // Everyday first messages from new people (Instagram / WhatsApp / ad clicks): answered without the AI.
+    greet: /^(hi+|hii+|hey+|hello+|helo|hlo|hellow|namaste|namaskar|hii there|hi there|hello there|good (morning|afternoon|evening)|gm|hey there|yo)[!. 👋🙂🙏]*$/,
+    adClick: /(more info|more information|info on this|details on this|know more about (this|the gym|membership)|tell me (more|about)|details (chahiye|bhejo|send)|send details|i want details)/,
+    location: /\b(location|address|kaha(n)? (hai|ho|pe)|kidhar|where (is|are) (the gym|you|it)|which sector|map link|location bhejo|address bhejo)\b/,
+    hours: /\b(timing|timings|time kya|kab (khul|band)|opening (time|hours)|closing time|gym hours|kitne baje (khul|band)|open (on )?(sunday|today|tomorrow)|are you open)\b/,
+    offerQ: /\b(offer|offers|discount|deal|scheme|promo|new year special)\b/,
+    classesQ: /\b(zumba|yoga|crossfit|hyrox|group class(es)?|ladies batch|female trainer|women batch|classes)\b/,
+    facilitiesQ: /\b(parking|steam|shower|locker|changing room|air.?conditioned|facilities|amenities)\b/,
+    complaintish: /\b(not|nahi|nhi|never|broken|issue|problem|dirty|bad|worst|rude|refund|cancel|complain|kharab|band (tha|hai)|working)\b/,
+    trialQ: /\b(trial|free session|free trial|demo session|first session free|try (the gym|once))\b/,
+    joinQ: /\b(i want to join|i wanna join|want to join|wanna join|join karna (hai|chahta|chahti)|join karni hai|membership (lena|leni) (hai|chahta|chahti)|interested in (joining|the membership|membership)|how (do|can) i join|ready to join)\b/,
+    ack: /^(thanks?|thank you|thank u|thx|ty|tysm|shukriya|dhanyavad|ok+|okay|okk+|k|done|sure|great|nice|cool|👍|🙏|🙂|😊|👌|❤️|🔥)[!. 👍🙏🙂]*$/,
     btnRenewal: /^(renew now|renew karein|renew my membership|i want to renew)[!. 👍🙂]*$/,
     btnReferral: /^(refer a friend|dost refer karein|i want to refer( a friend)?)[!. 👍🙂]*$/,
   };
@@ -78,6 +90,7 @@ export function fastRules(message) {
   }
 
   let intent = '';
+  const short = m.split(' ').length <= 6 && !RX.complaintish.test(m);
   let w = { phrase: '', day: '', part: '', hour: null };
   // A typed Indian mobile number (usually the answer to "type your number") → log it and alert the desk.
   const num = m.replace(/[\s-]/g, '').match(/(?:\+?91)?([6-9]\d{9})(?!\d)/);
@@ -101,7 +114,17 @@ export function fastRules(message) {
   else if (RX.visit.test(m)) { intent = 'visit_plan'; w = when(m); }
   else if (slotOnly(m)) { intent = 'visit_plan'; w = when(m); }
   else if (RX.human.test(m)) intent = 'human';
+  else if (RX.joinQ.test(m)) intent = 'interested';
   else if (RX.price.test(m) && !RX.timing.test(m)) intent = 'price';
+  // Quick answers only for short, plain questions; longer or unhappy messages go to the AI (complaint, specifics).
+  else if (short && RX.trialQ.test(m)) intent = 'trial';
+  else if (short && RX.offerQ.test(m)) intent = 'offer';
+  else if (short && RX.location.test(m)) intent = 'location';
+  else if (short && (RX.hours.test(m) || /^(timing|timings|time|hours)[?.!]*$/.test(m))) intent = 'timings';
+  else if (short && RX.classesQ.test(m)) intent = 'classes';
+  else if (short && m.split(' ').length <= 3 && RX.facilitiesQ.test(m)) intent = 'facilities';
+  else if (RX.greet.test(m) || (RX.adClick.test(m) && m.split(' ').length <= 14)) intent = 'greeting';
+  else if (RX.ack.test(m)) intent = 'thanks';
 
   return {
     lang,

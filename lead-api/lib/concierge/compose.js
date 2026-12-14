@@ -28,10 +28,11 @@ export function compose(j, now = new Date()) {
     ? (H ? `\n\nℹ️ Ek chhota note: hamare timings ${HOURS} hain — team aapke liye sahi time set kar degi.`
          : `\n\nℹ️ Quick note: we're open ${HOURS} — the team will help you pick a time that works.`)
     : '';
-  const offerLine = offerLive
-    ? (H ? `\n\n${OFFER.emoji} *${OFFER.text}* — sirf *${OFFER.endLabel}* tak.`
-         : `\n\n${OFFER.emoji} *${OFFER.text}* — only till *${OFFER.endLabel}*.`)
-    : '';
+  // Offer as a short block: name + end date, then bullet lines (easy to read on a phone).
+  const offerBlock = !offerLive ? '' : OFFER.bullets
+    ? `${OFFER.emoji} *${OFFER.name}* — ${H ? `sirf *${OFFER.endLabel}* tak` : `only till *${OFFER.endLabel}*`}\n${OFFER.bullets.join('\n')}`
+    : (H ? `${OFFER.emoji} *${OFFER.text}* — sirf *${OFFER.endLabel}* tak.` : `${OFFER.emoji} *${OFFER.text}* — only till *${OFFER.endLabel}*.`);
+  const offerLine = offerLive ? `\n\n${offerBlock}` : '';
   const HOLI = holidayNotice(now, H ? 'hinglish' : 'en');
   const holiLine = HOLI ? `\n\n${HOLI}` : '';
   const place = `📍 ${ADDRESS}\n🗺️ ${MAP}\n🕔 ${HOURS}${HOLI ? '\n' + HOLI : ''}`;
@@ -60,8 +61,8 @@ export function compose(j, now = new Date()) {
       ? `Shukriya${first ? ' ' + first : ''} 🙌 Number mil gaya — hamari team${WHEN ? ` *${WHEN}*` : ' jaldi'} aapko call karegi.\n\nTab tak koi sawaal ho to yahin likhiye.`
       : `Thanks${first ? ' ' + first : ''} 🙌 Got your number — our team will call you${j.when ? ` *${j.when}*` : ' shortly'}.\n\nAnything you'd like to know meanwhile? Just ask here.`,
     price: () => (offerLive && OFFER.pricesQuoted) ? (H
-      ? `Accha sawaal 🙂 Abhi hamara ${OFFER.emoji} *${OFFER.text}* chal raha hai — sirf *${OFFER.endLabel}* tak.\n\nHar plan mein physio support, body-composition scan, steam, valet parking aur mahine ki 50+ group classes.\n\nYe price lock karna hai? *YES* likhiye, ya bataiye kab *free session* ke liye aayenge 💪`
-      : `Great question 🙂 Right now we're running our ${OFFER.emoji} *${OFFER.text}* — only till *${OFFER.endLabel}*.\n\nEvery plan includes physio support, body-composition scans, steam, valet parking and 50+ group classes a month.\n\nWant to lock this price? Type *YES* — or tell us when you'd like to drop in for a *free session* 💪`)
+      ? `Accha sawaal 🙂 Abhi chal raha hai:\n\n${offerBlock}\n\nHar plan mein physio support, body-composition scan, steam, valet parking aur mahine ki 50+ group classes.\n\nYe price lock karna hai? *YES* likhiye, ya bataiye kab *free session* ke liye aayenge 💪`
+      : `Great question 🙂 Here's what's on right now:\n\n${offerBlock}\n\nEvery plan includes physio support, body-composition scans, steam, valet parking and 50+ group classes a month.\n\nWant to lock this price? Type *YES* — or tell us when you'd like to drop in for a *free session* 💪`)
       : (H
       ? `Accha sawaal 🙂 Hamari membership lagbhag *₹2,000–4,000 mahina (+ 5% GST)* padti hai — exact price aapke plan, duration aur add-ons (personal training, physio, couple/family pass) par depend karti hai.`
       : `Great question 🙂 Our memberships work out to roughly *₹2,000–4,000 a month (+ 5% GST)* — the exact price depends on your plan, duration and what you'd like included (personal training, physio, couple or family passes).`)
@@ -69,8 +70,8 @@ export function compose(j, now = new Date()) {
       + (H ? `\n\nSahi plan sahi price par mile, isliye exact pricing hamari team personally batati hai — call par, chat par, ya jab aap *free session* ke liye aayein 💪 *CALL ME* likhiye ya bataiye kab aayenge.`
            : `\n\nTo make sure you get the right plan at the best price, our team shares exact pricing personally — on a quick call or when you drop in for your *free session* 💪 Type *CALL ME*, or tell us when you'd like to visit.`),
     offer: () => offerLive
-      ? (H ? `${OFFER.emoji} *${OFFER.text}*, sirf *${OFFER.endLabel}* tak.\n\nHar plan mein physio support, body-composition scan, steam, valet parking aur mahine ki 50+ group classes. Couple aur family pass par aur bachat.\n\n${OFFER.pricesQuoted ? 'Ye price lock karna hai? *YES* likhiye' : 'Exact price ke liye *CALL ME* likhiye'}, ya bataiye kab *free session* ke liye aayenge 💪`
-           : `${OFFER.emoji} *${OFFER.text}*, only till *${OFFER.endLabel}*.\n\nEvery plan includes physio support, body-composition scans, steam, valet parking and 50+ group classes a month. Couple and family passes save even more.\n\n${OFFER.pricesQuoted ? 'Want to lock this price? Type *YES*' : 'For exact pricing, type *CALL ME*'} — or tell us when you'd like to drop in for a *free session* 💪`)
+      ? (H ? `${offerBlock}\n\nHar plan mein physio support, body-composition scan, steam, valet parking aur mahine ki 50+ group classes. Couple aur family pass par aur bachat.\n\n${OFFER.pricesQuoted ? 'Ye price lock karna hai? *YES* likhiye' : 'Exact price ke liye *CALL ME* likhiye'}, ya bataiye kab *free session* ke liye aayenge 💪`
+           : `${offerBlock}\n\nEvery plan includes physio support, body-composition scans, steam, valet parking and 50+ group classes a month. Couple and family passes save even more.\n\n${OFFER.pricesQuoted ? 'Want to lock this price? Type *YES*' : 'For exact pricing, type *CALL ME*'} — or tell us when you'd like to drop in for a *free session* 💪`)
       : (H ? `Abhi koi chalu offer nahi hai, par nayi membership par team ke paas hamesha kuch na kuch hota hai 🙂 *CALL ME* likhiye, ya bataiye kab *free session* ke liye aayenge.`
            : `There's no running offer right now, but the team always has something for new members 🙂 Type *CALL ME*, or tell us when you'd like to drop in for a *free session*.`),
     location: () => (H ? `Hum yahan hain 👇\n\n${place}\n🚗 Valet parking\n\nKabhi bhi aaiye — pehla session free hai 🙂`
@@ -116,6 +117,8 @@ export function compose(j, now = new Date()) {
                        : `Hey${first ? ' ' + first : ''} 👋 Welcome to *Infinity Iconic* — Sector 86's 10,000 sq ft premium gym.${offerLine}\n\n${MENU_HINT}`),
     optout: () => (H ? `Theek hai${first ? ' ' + first : ''} 🙏 Ab aapko offers ke messages nahi bhejenge. Kabhi free session chahiye ho to bas *hi* likhiye.`
                      : `Done${first ? ', ' + first : ''} 🙏 You won't get any more offers from us. If you ever want a free session, just say *hi*.`),
+    trial: () => (H ? `Haan ji${first ? ' ' + first : ''} 🙌 Aapka *pehla session free* hai — gym tour, ek workout aur hamare trainer se baat.\n\nBas bataiye kab aana chahenge (jaise *kal shaam 7 baje*).\n\n📍 ${ADDRESS}\n🕔 ${HOURS}`
+                     : `Yes${first ? ', ' + first : ''} 🙌 Your *first session is free* — a tour, a workout and a chat with our trainer.\n\nJust tell us when you'd like to come (e.g. *tomorrow 7 PM*).\n\n📍 ${ADDRESS}\n🕔 ${HOURS}`),
     thanks: () => (H ? `Aapka swagat hai 🙌 Kabhi bhi zarurat ho, hum yahin hain. Bas bataiye kab aana chahenge 🙂`
                      : `Anytime 🙌 We're here whenever you need us — just tell us when you'd like to drop in 🙂`),
     other_question: () => {
