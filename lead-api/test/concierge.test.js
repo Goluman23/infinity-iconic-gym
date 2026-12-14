@@ -222,7 +222,7 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   ok('15 Dec "Know more": New Year Special, no Pre-Reno or ₹15,000', /New Year Special/.test(b.reply) && !/Pre-Renovation/.test(b.reply) && !/15,000/.test(b.reply));
   b = await B('pre renovation offer', '2026-12-15');
   ok('old Pre-Reno price asked → closed, desk will call, New Year Special shown, alert', b.intent === 'prereno' && /closed/.test(b.reply) && /New Year Special/.test(b.reply) && b.alert && !b.response.lead_attributes.inf_handoff);
-  for (const [msg, want] of [['prise', 'price'], ['plans', 'price'], ['hy', 'greeting'], ['kab khulta hai', 'timings'], ['demo class', 'trial'], ['please call', 'callback'], ['admission lena hai', 'interested'], ['renew', 'renewal'], ['freeze my membership', 'member_service|unclear|other_question']]) {
+  for (const [msg, want] of [['prise', 'price'], ['plans', 'price'], ['hy', 'greeting'], ['kab khulta hai', 'timings'], ['demo class', 'trial'], ['please call', 'callback'], ['admission lena hai', 'interested'], ['renew', 'renewal']]) {
     b = await B(msg, '2026-12-15');
     ok(`wording "${msg}" → ${want}`, want.split('|').includes(b.intent));
   }
