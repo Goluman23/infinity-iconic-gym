@@ -10,7 +10,9 @@ const structuredClone = o => JSON.parse(JSON.stringify(o));
 // `node apps-script/build-followup-gs.mjs` so the sheet gets the same calendar.
 // No imports: this file is also pasted into the Apps Script engine.
 
-const PRICE_RANGE = { en: '₹1,000–1,300 a month', hinglish: '₹1,000–1,300 mahina' }; // confirmed 1 Nov 2026
+// Per-month equivalent of the 14 Dec 2026 price list (3 months ₹12,000 · 6 months ₹18,000 · 12 months ₹24,000, + 5% GST).
+// Used when no priced offer is live. Was ₹1,000–1,300 (1 Nov 2026).
+const PRICE_RANGE = { en: '₹2,000–4,000 a month (+ 5% GST)', hinglish: '₹2,000–4,000 mahina (+ 5% GST)' };
 
 // Festival days (2026–27, Drik Panchang, New Delhi). Used for greetings and holiday-hours answers.
 const PRERENO_NAME = { en: 'Pre-Renovation Offer', hinglish: 'Pre-Renovation Offer' };
@@ -47,19 +49,20 @@ const CAMPAIGNS = [
   { key: 'prereno_ext', start: '2026-12-01', end: '2026-12-15', endLabel: '15 Dec', emoji: '🔥', pricesQuoted: true, name: PRERENO_NAME, offer: PRERENO_OFFER },
   // wedding window (11–15 Dec) dropped: the Pre-Renovation Offer runs to 15 Dec.
   // ── Dec 2026 – Jan 2027 campaign (decided 14 Dec 2026; Batch A templates confirmed by the client) ──
-  // Phase 2 · Reserve Your 2027: no discount, value add-on only. Prices are NOT quoted (desk quotes on calls).
-  { key: 'reserve2027', start: '2026-12-16', end: '2026-12-31', endLabel: '31 Dec', emoji: '✨', name: { en: 'Reserve Your 2027', hinglish: 'Reserve Your 2027' },
-    offer: { en: 'Reserve Your 2027: join in December, start any day till 15 Jan, and get the 2027 Blueprint (body-composition scan, personalised diet plan, and PT sessions on select plans)',
-             hinglish: 'Reserve Your 2027: December mein join karein, 15 Jan tak kabhi bhi start karein, aur paayein 2027 Blueprint (body-composition scan, personalised diet plan, aur select plans par PT sessions)',
-             short: { en: 'start any day till 15 Jan + the 2027 Blueprint', hinglish: '15 Jan tak kabhi bhi start + 2027 Blueprint' } } },
+  // Phase 2 · New Year Special (client brief 14 Dec 2026): published prices before Infinity's big upgrade, the 2027 Blueprint,
+  // start any day till 15 Jan, backed by the Accountability Promise. Prices ARE quoted (they are in the ads). Key stays reserve2027.
+  { key: 'reserve2027', start: '2026-12-16', end: '2026-12-31', endLabel: '31 Dec', emoji: '✨', pricesQuoted: true, name: { en: 'New Year Special', hinglish: 'New Year Special' },
+    offer: { en: 'New Year Special, before Infinity’s big upgrade: 3 months ₹12,000 · 6 months ₹18,000 · 12 months ₹24,000 (+ 5% GST). Join in December, start any day till 15 Jan, and get the 2027 Blueprint (body-composition scan, personalised diet plan, PT sessions on select plans). Backed by the Infinity Accountability Promise: if we don’t deliver a service we promise, you get a pro-rata refund (subject to terms)',
+             hinglish: 'New Year Special, Infinity ke bade upgrade se pehle: 3 mahine ₹12,000 · 6 mahine ₹18,000 · 12 mahine ₹24,000 (+ 5% GST). December mein join karein, 15 Jan tak kabhi bhi start karein, aur paayein 2027 Blueprint (body-composition scan, personalised diet plan, select plans par PT sessions). Saath mein Infinity Accountability Promise: agar hum promise ki hui service deliver na karein, toh pro-rata refund (terms ke hisaab se)',
+             short: { en: '12 months ₹24,000 + GST, start any day till 15 Jan + the 2027 Blueprint', hinglish: '12 mahine ₹24,000 + GST, 15 Jan tak kabhi bhi start + 2027 Blueprint' } } },
   // Phase 3 · Day Zero (1–3 Jan). TODO(client): confirm the Day Zero joining bonus wording before 29 Dec.
   { key: 'dayzero', start: '2027-01-01', end: '2027-01-03', endLabel: '3 Jan', emoji: '🎆', name: { en: 'Day Zero', hinglish: 'Day Zero' },
     offer: { en: 'Day Zero: join between 1 and 3 Jan and get the 2027 Blueprint plus a Day Zero joining bonus',
              hinglish: 'Day Zero: 1 se 3 Jan ke beech join karein aur paayein 2027 Blueprint ke saath Day Zero joining bonus' } },
   // Phase 4 · Quit-Proof (4–10 Jan): attendance reward, counted from gym-software check-ins.
   { key: 'quitproof', start: '2027-01-04', end: '2027-01-10', endLabel: '10 Jan', emoji: '🏆', name: { en: 'Quit-Proof promise', hinglish: 'Quit-Proof promise' },
-    offer: { en: 'The Quit-Proof promise: train 16 times in your first 30 days and get 1 month free, plus the 2027 Blueprint',
-             hinglish: 'Quit-Proof promise: pehle 30 din mein 16 baar train karein aur 1 mahina free paayein, saath mein 2027 Blueprint' } },
+    offer: { en: 'The Quit-Proof promise: train 16 times in your first 30 days and get 1 month free, plus the 2027 Blueprint and the Infinity Accountability Promise (a pro-rata refund if we don’t deliver a promised service, subject to terms)',
+             hinglish: 'Quit-Proof promise: pehle 30 din mein 16 baar train karein aur 1 mahina free paayein, saath mein 2027 Blueprint aur Infinity Accountability Promise (promise ki service na milne par pro-rata refund, terms ke hisaab se)' } },
   { key: 'newyear', start: '2027-01-11', end: '2027-01-31', endLabel: '31 Jan', emoji: '🎆', offer: null },
   { key: 'valentine', start: '2027-02-01', end: '2027-02-14', endLabel: '14 Feb', emoji: '💞', offer: null },
 ];

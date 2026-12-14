@@ -7,7 +7,7 @@
 // per call; "remaining" tells you to call again.
 import { send, readBody, cors } from '../../lib/http.js';
 import { easysocial } from '../../lib/providers/easysocial.js';
-import { buildSendList } from '../../lib/contacts.js';
+import { buildSendList, VAR_FIELDS } from '../../lib/contacts.js';
 import { resolveCampaign, campaignOpen, CAMPAIGN_REGISTRY, PAST_BROADCASTS, derivedSpec } from '../../lib/campaign-registry.js';
 import { normalizePhone } from '../../lib/rules.js';
 import { sentTo, record } from '../../lib/campaign-ledger.js';
@@ -78,7 +78,7 @@ export default async function handler(req, res) {
   const batch = list.slice(0, size), results = [];
   for (const p of batch) {
     if (c.needs && c.needs.some(k => !p[k])) { results.push({ ...p, result: 'failed', error: `missing ${c.needs.filter(k => !p[k]).join(', ')}` }); continue; }
-    try { await easysocial.sendFirstTouch(p.phone, c.id, { phone: p.phone, name: p.first_name, first: p.first_name, source: p.source }, { ...extra, ...(p.end_date ? { end_date: p.end_date } : {}) }); results.push({ ...p, result: 'sent' }); }
+    try { await easysocial.sendFirstTouch(p.phone, c.id, { phone: p.phone, name: p.first_name, first: p.first_name, source: p.source }, { ...extra, ...Object.fromEntries(VAR_FIELDS.filter(k => p[k]).map(k => [k, p[k]])) }); results.push({ ...p, result: 'sent' }); }
     catch (e) { results.push({ ...p, result: 'failed', error: e.message.slice(0, 200) }); }
     console.log(`[campaign] ${c.id} ${p.phone} ${results.at(-1).result}${results.at(-1).error ? ' ' + results.at(-1).error : ''}`);
     await pause(150);

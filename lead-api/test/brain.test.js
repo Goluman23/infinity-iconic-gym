@@ -46,7 +46,7 @@ ok('"book" → flow booking', think({ message: 'book trial', now: DAY }).attrs.i
 ok('"stop" → inf_optout yes', think({ message: 'stop', now: DAY }).attrs.inf_optout === 'yes');
 const night = think({ message: 'call me', now: new Date('2026-10-28T19:00:00Z') }); // 00:30 IST
 ok('Call at night → no promise of a call in 15 min', !/15 minutes/.test(night.text));
-ok('Price gives a range, never the exact amount', (t => /1,000–1,300/.test(t) && !/17,500|30,000|14,500/.test(t))(think({ message: 'price', now: DAY }).text));
+ok('Price gives a range, never the exact amount', (t => /2,000–4,000/.test(t) && !/17,500|30,000|14,500/.test(t))(think({ message: 'price', now: DAY }).text));
 
 // EasySocial shapes
 const d = think({ message: 'location', now: DAY });

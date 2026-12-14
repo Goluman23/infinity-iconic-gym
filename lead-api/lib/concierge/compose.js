@@ -63,8 +63,8 @@ export function compose(j, now = new Date()) {
       ? `Accha sawaal 🙂 Abhi hamara ${OFFER.emoji} *${OFFER.text}* chal raha hai — sirf *${OFFER.endLabel}* tak.\n\nHar plan mein physio support, body-composition scan, steam, valet parking aur mahine ki 50+ group classes.\n\nYe price lock karna hai? *YES* likhiye, ya bataiye kab *free session* ke liye aayenge 💪`
       : `Great question 🙂 Right now we're running our ${OFFER.emoji} *${OFFER.text}* — only till *${OFFER.endLabel}*.\n\nEvery plan includes physio support, body-composition scans, steam, valet parking and 50+ group classes a month.\n\nWant to lock this price? Type *YES* — or tell us when you'd like to drop in for a *free session* 💪`)
       : (H
-      ? `Accha sawaal 🙂 Hamari membership lagbhag *₹1,000–1,300 mahina* padti hai — exact price aapke plan, duration aur add-ons (personal training, physio, couple/family pass) par depend karti hai.`
-      : `Great question 🙂 Our memberships work out to roughly *₹1,000–1,300 a month* — the exact price depends on your plan, duration and what you'd like included (personal training, physio, couple or family passes).`)
+      ? `Accha sawaal 🙂 Hamari membership lagbhag *₹2,000–4,000 mahina (+ 5% GST)* padti hai — exact price aapke plan, duration aur add-ons (personal training, physio, couple/family pass) par depend karti hai.`
+      : `Great question 🙂 Our memberships work out to roughly *₹2,000–4,000 a month (+ 5% GST)* — the exact price depends on your plan, duration and what you'd like included (personal training, physio, couple or family passes).`)
       + offerLine
       + (H ? `\n\nSahi plan sahi price par mile, isliye exact pricing hamari team personally batati hai — call par, chat par, ya jab aap *free session* ke liye aayein 💪 *CALL ME* likhiye ya bataiye kab aayenge.`
            : `\n\nTo make sure you get the right plan at the best price, our team shares exact pricing personally — on a quick call or when you drop in for your *free session* 💪 Type *CALL ME*, or tell us when you'd like to visit.`),

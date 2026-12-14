@@ -36,8 +36,8 @@ const cases = [
   ['CALL ME', 'callback', o => o.reply.includes('on this number') && o.response.lead_attributes.inf_handoff === 'yes'],
   ['9876543210', 'phone_shared', o => o.sharedPhone === '9876543210' && o.alert],
   ['my no is +91 98765 43210 call after 6 pm', 'phone_shared', o => o.sharedPhone === '9876543210' && o.reply.includes('*after 6 PM*')],
-  ['how much is the membership?', 'price', o => o.reply.includes('₹1,000–1,300')],
-  ['fees kitni hai', 'price', o => o.reply.includes('₹1,000–1,300') && !/17,500|30,000|14,500/.test(o.reply)],
+  ['how much is the membership?', 'price', o => o.reply.includes('₹2,000–4,000')],
+  ['fees kitni hai', 'price', o => o.reply.includes('₹2,000–4,000') && !/17,500|30,000|14,500/.test(o.reply)],
   ['talk to a real person', 'human', o => o.response.lead_attributes.inf_handoff === 'yes'],
 ];
 for (const [msg, want, check] of cases) {
@@ -55,7 +55,7 @@ ok('"kitne baje" is timings, not price', o.intent === 'timings' && o.reply.inclu
 o = await run('is there parking for bikes?', { ai: { intent: 'other_question', lang: 'en', reply: 'Yes — we have valet parking right at the door 🚗' } });
 ok('AI general answer used', o.reply.startsWith('Yes — we have valet parking') && o.reply.includes('first session is free'));
 o = await run('1 saal ka?', { ai: { intent: 'other_question', lang: 'en', reply: 'One year is ₹14,999 only!' } });
-ok('AI price blocked → approved range', !o.reply.includes('14,999') && o.reply.includes('₹1,000–1,300'));
+ok('AI price blocked → approved range', !o.reply.includes('14,999') && o.reply.includes('₹2,000–4,000'));
 o = await run('Yearly is 15000 per month?', { ai: { intent: 'other_question', lang: 'en', reply: 'It is 15,000 a month' } });
 ok('AI price without ₹ blocked', !o.reply.includes('15,000'));
 o = await run('trainer bahut rude tha', { ai: { intent: 'complaint', lang: 'hinglish' } });
@@ -96,7 +96,7 @@ ok('a question mentioning "stop" is not an opt-out', o.intent === 'offer');
   x = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2027-01-20T10:00:00+05:30'), classifyImpl: noAI });
   ok('intent=offer between offers → honest "ended" reply', /no running offer/.test(x.out.reply) && !/Diwali special/.test(x.out.reply));
   x = await handleMessage({ intent: 'price', message: 'What the price' }, { now: new Date('2026-11-02T10:00:00+05:30'), classifyImpl: noAI });
-  ok('intent=price → range + live offer line', /1,000–1,300/.test(x.out.reply) && /10 Nov/.test(x.out.reply) && !/31 Oct/.test(x.out.reply));
+  ok('intent=price → range + live offer line', /2,000–4,000/.test(x.out.reply) && /10 Nov/.test(x.out.reply) && !/31 Oct/.test(x.out.reply));
   x = await handleMessage({ intent: 'timings', message: '' }, { now: new Date('2026-11-05T10:00:00+05:30'), classifyImpl: noAI });
   ok('intent=timings in Diwali week → festival hours', /Sun 8 Nov \(Diwali\): closed/.test(x.out.reply));
   x = await handleMessage({ intent: 'offer', message: 'kya offer hai', lang: 'hinglish' }, { now: new Date('2026-11-02T10:00:00+05:30'), classifyImpl: noAI });
@@ -176,7 +176,7 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   let p = await handleMessage({ intent: 'offer', message: '' }, { now: PR, classifyImpl: noAIp });
   ok('26–30 Nov: offer → Pre-Renovation prices till 30 Nov, no Detox', /Pre-Renovation Offer/.test(p.out.reply) && /₹22,222/.test(p.out.reply) && /₹14,444/.test(p.out.reply) && /30 Nov/.test(p.out.reply) && !/Detox/.test(p.out.reply) && /YES/.test(p.out.reply));
   p = await handleMessage({ message: 'how much is the membership?' }, { now: PR, classifyImpl: async () => ({ intent: 'price', lang: 'en' }) });
-  ok('26–30 Nov: price → offer prices, not the ₹1,000–1,300 range', /₹22,222/.test(p.out.reply) && /18 months/.test(p.out.reply) && !/1,000–1,300/.test(p.out.reply));
+  ok('26–30 Nov: price → offer prices, not the ₹2,000–4,000 range', /₹22,222/.test(p.out.reply) && /18 months/.test(p.out.reply) && !/2,000–4,000/.test(p.out.reply));
   p = await handleMessage({ message: 'fees kitni hai' }, { now: PR, classifyImpl: async () => ({ intent: 'price', lang: 'hinglish' }) });
   ok('26–30 Nov: Hinglish price → 18 mahine ₹22,222', /18 mahine/.test(p.out.reply) && /₹22,222/.test(p.out.reply));
   p = await handleMessage({ message: 'YES', name: 'Raj Kumar', phone: '919999999999' }, { now: PR, classifyImpl: async () => ({ intent: 'price', lang: 'en' }) });
@@ -194,9 +194,9 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   let b = await B('Lock my price', '2026-12-15');
   ok('15 Dec "Lock my price" → interested, holds Pre-Renovation till 15 Dec, desk alerted', b.intent === 'interested' && /Pre-Renovation Offer/.test(b.reply) && /15 Dec/.test(b.reply) && b.alert && b.response.lead_attributes.inf_handoff === 'yes');
   b = await B('Reserve my spot', '2026-12-17');
-  ok('17 Dec "Reserve my spot" → interested in Reserve Your 2027, no price', b.intent === 'interested' && /Reserve Your 2027/.test(b.reply) && /31 Dec/.test(b.reply) && !/₹/.test(b.reply) && b.response.lead_attributes.inf_offer_interest === 'reserve2027');
+  ok('17 Dec "Reserve my spot" → interested in the New Year Special', b.intent === 'interested' && /New Year Special/.test(b.reply) && /31 Dec/.test(b.reply) && b.response.lead_attributes.inf_offer_interest === 'reserve2027');
   b = await B('Lock my price', '2026-12-16');
-  ok('a late "Lock my price" on 16 Dec gets Reserve 2027, not the ended price', b.intent === 'interested' && /Reserve Your 2027/.test(b.reply) && !/22,222/.test(b.reply));
+  ok('a late "Lock my price" on 16 Dec gets the New Year Special, not the ended price', b.intent === 'interested' && /New Year Special/.test(b.reply) && !/22,222/.test(b.reply));
   b = await B('Know more', '2026-12-20');
   ok('"Know more" → live offer (Blueprint, start till 15 Jan), no AI', b.intent === 'offer' && /2027 Blueprint/.test(b.reply) && /15 Jan/.test(b.reply) && /31 Dec/.test(b.reply));
   b = await B('Renew now', '2026-12-18');
