@@ -93,6 +93,13 @@ export function compose(j, now = new Date()) {
         ? `Bahut badhiya${first ? ' ' + first : ''} 🙌 Apne dost ka *naam* aur *mobile number* yahin bhej dijiye — hamari team unhe invite karegi.${r ? `\n\n🎁 ${r.text}.` : ''}\n\nYa unhe desk par aapka naam batane ko kahiye.`
         : `Love that${first ? ', ' + first : ''} 🙌 Just send your friend's *name* and *mobile number* here and our team will invite them.${r ? `\n\n🎁 ${r.text}.` : ''}\n\nOr ask them to mention your name at the desk.`;
     },
+    // Day Zero / gift-pass template buttons
+    cant_make_it: () => (H ? `Koi baat nahi${first ? ' ' + first : ''} 🙏 Aapka free body-composition scan pending rahega — bataiye kab aa sakte hain, hum naya slot rakh denge.\n\n🕔 ${HOURS}`
+                           : `No problem${first ? ', ' + first : ''} 🙏 Your free body-composition scan stays open — just tell us when suits you and we'll set a new slot.\n\n🕔 ${HOURS}`),
+    scan_report: () => (H ? `Shukriya${first ? ' ' + first : ''} 💪 Hamare coach aapka scan report yahin samjhayenge aur batayenge pehle kis par focus karna hai — jaldi reply karenge.\n\nAbhi baat karni ho to *${DESK}*.`
+                          : `Thanks${first ? ', ' + first : ''} 💪 One of our coaches will walk you through your scan here and tell you what to focus on first — they'll reply shortly.\n\nPrefer a call? *${DESK}*.`),
+    book_session: () => (H ? `Swagat hai${first ? ' ' + first : ''} 🎁 Bataiye aap kab aana chahenge (jaise *kal shaam 7 baje*) — hum aapka pehla session aur gym tour ready rakhenge.\n\n${place}`
+                           : `Welcome${first ? ', ' + first : ''} 🎁 Tell us when you'd like to come in (e.g. *tomorrow 7 PM*) and we'll have your first session and gym tour ready.\n\n${place}`),
     member_service: () => (H ? `Infinity family ka hissa banne ke liye shukriya 💪 Main ye hamari membership desk ko de raha hoon — woh yahin jaldi reply karenge.\n\nUrgent ho to call karein: *${DESK}*.`
                              : `Thanks for being part of Infinity 💪 I'm passing this to our membership desk — they'll reply here shortly.\n\nUrgent? Call *${DESK}*.`),
     complaint: () => (H ? `Iske liye sach mein maafi chahte hain 🙏 Maine ye seedha hamare manager ko bhej diya hai — woh yahin jaldi aapse baat karenge.\n\nUrgent ho to: *${DESK}*.`
@@ -118,8 +125,8 @@ export function compose(j, now = new Date()) {
   const intent = T[j.intent] ? j.intent : 'unclear';
   const message = T[intent]();
   // referral stays with the bot (it asks for the friend's number next); renewal goes to the desk.
-  const HANDOFF = ['interested', 'callback', 'phone_shared', 'renewal', 'member_service', 'complaint', 'human'];
-  const ALERT = ['interested', 'visit_plan', 'callback', 'phone_shared', 'renewal', 'referral', 'member_service', 'complaint', 'human'];
+  const HANDOFF = ['interested', 'callback', 'phone_shared', 'renewal', 'member_service', 'complaint', 'human', 'scan_report'];
+  const ALERT = ['interested', 'visit_plan', 'callback', 'phone_shared', 'renewal', 'referral', 'member_service', 'complaint', 'human', 'scan_report', 'cant_make_it', 'book_session'];
 
   const lead_attributes = {
     inf_intent: intent,

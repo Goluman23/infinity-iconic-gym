@@ -11,6 +11,11 @@ const LABEL = {
   member_service: '🪪 Member request',
   complaint: '⚠️ Complaint',
   human: '🙋 Wants a person',
+  renewal: '🔁 Renewal — call the member',
+  referral: '🤝 Referral — friend to invite',
+  scan_report: '📊 Day Zero scan — coach to explain',
+  cant_make_it: '📅 Can\'t make Day Zero — offer a new slot',
+  book_session: '🎁 Gift receiver — book first session',
 };
 
 export function istTime(d = new Date()) {
