@@ -10,9 +10,14 @@ export const PRICE_RANGE = { en: '₹2,000–4,000 a month (+ 5% GST)', hinglish
 
 // Festival days (2026–27, Drik Panchang, New Delhi). Used for greetings and holiday-hours answers.
 const PRERENO_NAME = { en: 'Pre-Renovation Offer', hinglish: 'Pre-Renovation Offer' };
-const PRERENO_OFFER = { en: 'Pre-Renovation Offer: 18 months for ₹22,222 or 9 months for ₹14,444 (after the renovation: 12 months ₹24,000, 6 months ₹15,000)',
-  hinglish: 'Pre-Renovation Offer: 18 mahine sirf ₹22,222 ya 9 mahine ₹14,444 (renovation ke baad: 12 mahine ₹24,000, 6 mahine ₹15,000)',
+const PRERENO_OFFER = { en: 'Pre-Renovation Offer: 18 months for ₹22,222 or 9 months for ₹14,444',
+  hinglish: 'Pre-Renovation Offer: 18 mahine sirf ₹22,222 ya 9 mahine ₹14,444',
   short: { en: '18 months for ₹22,222 or 9 months for ₹14,444', hinglish: '18 mahine ₹22,222 ya 9 mahine ₹14,444' } };
+
+// Day Zero (1 Jan 2027) — one place for the event details the bot and the AI use.
+// TODO(client): confirm time and bonus before 29 Dec (the C1/C2/C4 sends use the same values).
+export const DAY_ZERO = { dateLabel: '1 January', time: '7:00 AM',
+  bonus: { en: 'an extra PT session', hinglish: 'ek extra PT session' } };
 
 export const FESTIVALS = [
   { key: 'dhanteras', date: '2026-11-06', name: 'Dhanteras' },
@@ -50,9 +55,9 @@ export const CAMPAIGNS = [
              hinglish: 'New Year Special, Infinity ke bade upgrade se pehle: 3 mahine ₹12,000 · 6 mahine ₹18,000 · 12 mahine ₹24,000 (+ 5% GST). December mein join karein, 15 Jan tak kabhi bhi start karein, aur paayein 2027 Blueprint (body-composition scan, personalised diet plan, select plans par PT sessions). Saath mein Infinity Accountability Promise: agar hum promise ki hui service deliver na karein, toh pro-rata refund (terms ke hisaab se)',
              short: { en: '12 months ₹24,000 + GST, start any day till 15 Jan + the 2027 Blueprint', hinglish: '12 mahine ₹24,000 + GST, 15 Jan tak kabhi bhi start + 2027 Blueprint' } } },
   // Phase 3 · Day Zero (1–3 Jan). TODO(client): confirm the Day Zero joining bonus wording before 29 Dec.
-  { key: 'dayzero', start: '2027-01-01', end: '2027-01-03', endLabel: '3 Jan', emoji: '🎆', name: { en: 'Day Zero', hinglish: 'Day Zero' },
-    offer: { en: 'Day Zero: join between 1 and 3 Jan and get the 2027 Blueprint plus a Day Zero joining bonus',
-             hinglish: 'Day Zero: 1 se 3 Jan ke beech join karein aur paayein 2027 Blueprint ke saath Day Zero joining bonus' } },
+  { key: 'dayzero', start: '2027-01-01', end: '2027-01-03', endLabel: '3 Jan', emoji: '🎆', name: { en: 'Day Zero joining bonus', hinglish: 'Day Zero joining bonus' },
+    offer: { en: 'Day Zero: join between 1 and 3 Jan and get the 2027 Blueprint plus a Day Zero joining bonus (an extra PT session)',
+             hinglish: 'Day Zero: 1 se 3 Jan ke beech join karein aur paayein 2027 Blueprint ke saath Day Zero joining bonus (ek extra PT session)' } },
   // Phase 4 · Quit-Proof (4–10 Jan): attendance reward, counted from gym-software check-ins.
   { key: 'quitproof', start: '2027-01-04', end: '2027-01-10', endLabel: '10 Jan', emoji: '🏆', name: { en: 'Quit-Proof promise', hinglish: 'Quit-Proof promise' },
     offer: { en: 'The Quit-Proof promise: train 16 times in your first 30 days and get 1 month free, plus the 2027 Blueprint and the Infinity Accountability Promise (a pro-rata refund if we don’t deliver a promised service, subject to terms)',

@@ -16,6 +16,9 @@ const LABEL = {
   scan_report: '📊 Day Zero scan — coach to explain',
   cant_make_it: '📅 Can\'t make Day Zero — offer a new slot',
   book_session: '🎁 Gift receiver — book first session',
+  dayzero_rsvp: '🎆 Day Zero sign-up — add to the list',
+  giftpass: '🎁 Wants to gift a membership — call with payment link',
+  together: '👫 Join Together — call with couple/family plan',
 };
 
 export function istTime(d = new Date()) {

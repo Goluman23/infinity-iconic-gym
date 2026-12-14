@@ -210,7 +210,17 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   b = await B('Stop promotions', '2026-12-15');
   ok('"Stop promotions" still → opt-out', b.intent === 'optout');
   // Batch B–D buttons (14 Dec templates)
-  for (const btn of ['Join together', 'Gift a membership', 'Save my spot', 'Join now', "I'm in", 'I’m in']) {
+  b = await B('Save my spot', '2026-12-29');
+  ok('"Save my spot" → Day Zero sign-up with date, time, scan, reminder; desk alerted; no price', b.intent === 'dayzero_rsvp' && /Day Zero/.test(b.reply) && /1 January, 7:00 AM/.test(b.reply) && /31 Dec/.test(b.reply) && b.alert && !/₹/.test(b.reply) && b.response.lead_attributes.inf_dayzero === 'yes');
+  b = await B('Gift a membership', '2026-12-23');
+  ok('"Gift a membership" → asks receiver name/number + plan, payment link, handoff', b.intent === 'giftpass' && /mobile number/.test(b.reply) && /payment link/.test(b.reply) && b.alert && b.response.lead_attributes.inf_handoff === 'yes');
+  b = await B('Join together', '2026-12-21');
+  ok('"Join together" → asks partner details, both get Blueprint + joint PT, till 1 Jan, handoff', b.intent === 'together' && /both/.test(b.reply) && /joint PT/.test(b.reply) && /1 Jan/.test(b.reply) && b.response.lead_attributes.inf_handoff === 'yes');
+  b = await B('Join now', '2027-01-02');
+  ok('"Join now" on 2 Jan names the Day Zero joining bonus', b.intent === 'interested' && /Day Zero joining bonus/.test(b.reply));
+  b = await B('Know more', '2026-12-15');
+  ok('15 Dec "Know more": Pre-Reno without the old 6-month ₹15,000 line', /Pre-Renovation/.test(b.reply) && !/15,000/.test(b.reply));
+  for (const btn of ['Join now', "I'm in", 'I’m in', 'Reserve my spot', 'Lock my price']) {
     b = await B(btn, '2026-12-20');
     ok(`"${btn}" → interested, desk alerted`, b.intent === 'interested' && b.alert);
   }

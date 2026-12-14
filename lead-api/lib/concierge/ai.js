@@ -1,4 +1,4 @@
-import { SPECIAL_HOURS, offerAt } from '../calendar.js';
+import { SPECIAL_HOURS, offerAt, DAY_ZERO } from '../calendar.js';
 // Claude classifies the messages the fast rules didn't catch.
 // It only LABELS the message and pulls out details; customers see approved
 // templates. Claude writes words only for a general question, and compose()
@@ -15,6 +15,16 @@ Facts (use ONLY these for replies):
 - Steam, showers, lockers, changing rooms, fully air-conditioned, valet parking.
 - First session is free. Couple and family passes exist.
 - Exact prices are NEVER given in chat.
+
+Dec 2026 – Jan 2027 campaign facts (use when asked):
+- Infinity is getting a major upgrade (equipment, interiors, studio classes, training). Upgrade dates or whether the gym closes on any day are NOT known here: say the team will confirm the schedule.
+- Infinity Accountability Promise: if Infinity does not deliver a service it promised, the member gets a pro-rata refund for the unused period, subject to the membership terms. For details or a claim, the desk explains.
+- 2027 Blueprint = body-composition scan + personalised diet plan + PT sessions on select plans. New members can start any day till 15 Jan.
+- Join Together (till 1 Jan): join with a spouse, sibling, parent or friend; both get the 2027 Blueprint and a joint PT session every month.
+- Gift Pass (till 1 Jan): gift a 2027 membership; the team sends a payment link; the receiver gets a personal message and starts any day from 1 Jan.
+- Day Zero: ${DAY_ZERO.dateLabel}, ${DAY_ZERO.time}: early group workout, free body-composition scan for everyone, friends welcome. Joining between 1 and 3 Jan adds a joining bonus (${DAY_ZERO.bonus.en}).
+- Quit-Proof (4–10 Jan): train 16 times in the first 30 days and get 1 month free.
+- Members: renew on the 18-month plan before 31 Dec for 1 extra month free; refer a friend who joins before 10 Jan for 1 extra month.
 
 Return ONLY a JSON object, no other text:
 {"intent": one of "visit_plan","callback","price","offer","location","timings","classes","facilities","renewal","referral","member_service","complaint","human","greeting","thanks","other_question","unclear","optout",
