@@ -33,7 +33,7 @@ const cases = [
   ['will come tomorrow at 7 pm', 'visit_plan', o => o.reply.includes('tomorrow at 7 PM') && !o.hoursConflict],
   ['sunday ko 10 am aayenge', 'visit_plan', o => o.hoursConflict && o.reply.includes('Ek chhota note')],
   ['kal 6 baje aaunga', 'visit_plan', o => o.when === 'tomorrow at 6' && !o.hoursConflict],
-  ['CALL ME', 'callback', o => o.reply.includes('on this number') && o.response.lead_attributes.inf_handoff === 'yes'],
+  ['CALL ME', 'callback', o => o.reply.includes('on this number') && !o.response.lead_attributes.inf_handoff],
   ['9876543210', 'phone_shared', o => o.sharedPhone === '9876543210' && o.alert],
   ['my no is +91 98765 43210 call after 6 pm', 'phone_shared', o => o.sharedPhone === '9876543210' && o.reply.includes('*after 6 PM*')],
   ['how much is the membership?', 'price', o => o.reply.includes('₹2,000–4,000')],
@@ -182,7 +182,7 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   p = await handleMessage({ message: 'YES', name: 'Raj Kumar', phone: '919999999999' }, { now: PR, classifyImpl: async () => ({ intent: 'price', lang: 'en' }) });
   ok('26–30 Nov: YES → holding the Pre-Renovation Offer, till 30 Nov, no "first 30"', p.out.intent === 'interested' && /Pre-Renovation Offer/.test(p.out.reply) && /30 Nov/.test(p.out.reply) && !/first 30/.test(p.out.reply));
   p = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-05T10:00:00+05:30'), classifyImpl: noAIp });
-  ok('1–15 Dec: same offer, extended till 15 Dec', /Pre-Renovation Offer/.test(p.out.reply) && /₹22,222/.test(p.out.reply) && /15 Dec/.test(p.out.reply) && !/30 Nov/.test(p.out.reply));
+  ok('1–13 Dec: same offer, extended till 13 Dec', /Pre-Renovation Offer/.test(p.out.reply) && /₹22,222/.test(p.out.reply) && /13 Dec/.test(p.out.reply) && !/30 Nov/.test(p.out.reply));
   p = await handleMessage({ intent: 'offer', message: '' }, { now: new Date('2026-12-16T10:00:00+05:30'), classifyImpl: noAIp });
   ok('16 Dec: Pre-Renovation offer ended', !/22,222|Pre-Renovation/.test(p.out.reply));
 }
@@ -192,7 +192,7 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   const at = d => new Date(d + 'T11:00:00+05:30');
   const B = async (message, d) => (await handleMessage({ message, phone: '919811112222', name: 'Rohit Sharma' }, { now: at(d), classifyImpl: noAI })).out;
   let b = await B('Lock my price', '2026-12-15');
-  ok('15 Dec "Lock my price" → interested, holds Pre-Renovation till 15 Dec, desk alerted', b.intent === 'interested' && /Pre-Renovation Offer/.test(b.reply) && /15 Dec/.test(b.reply) && b.alert && b.response.lead_attributes.inf_handoff === 'yes');
+  ok('15 Dec "Lock my price" → interested, holds the New Year Special till 31 Dec, desk alerted, bot keeps the chat', b.intent === 'interested' && /New Year Special/.test(b.reply) && /31 Dec/.test(b.reply) && b.alert && !b.response.lead_attributes.inf_handoff);
   b = await B('Reserve my spot', '2026-12-17');
   ok('17 Dec "Reserve my spot" → interested in the New Year Special', b.intent === 'interested' && /New Year Special/.test(b.reply) && /31 Dec/.test(b.reply) && b.response.lead_attributes.inf_offer_interest === 'reserve2027');
   b = await B('Lock my price', '2026-12-16');
@@ -200,7 +200,7 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   b = await B('Know more', '2026-12-20');
   ok('"Know more" → live offer (Blueprint, start till 15 Jan), no AI', b.intent === 'offer' && /2027 Blueprint/.test(b.reply) && /15 Jan/.test(b.reply) && /31 Dec/.test(b.reply));
   b = await B('Renew now', '2026-12-18');
-  ok('"Renew now" → renewal, +1 month on 18-month line, desk handoff', b.intent === 'renewal' && /18-month plan before 31 Dec/.test(b.reply) && b.alert && b.response.lead_attributes.inf_handoff === 'yes');
+  ok('"Renew now" → renewal, +1 month on 18-month line, desk alerted, bot keeps chat', b.intent === 'renewal' && /18-month plan before 31 Dec/.test(b.reply) && b.alert && !b.response.lead_attributes.inf_handoff);
   b = await B('Renew now', '2027-01-05');
   ok('renewal after 31 Dec has no expired bonus line', b.intent === 'renewal' && !/31 Dec/.test(b.reply));
   b = await B('Refer a friend', '2026-12-19');
@@ -213,13 +213,19 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   b = await B('Save my spot', '2026-12-29');
   ok('"Save my spot" → Day Zero sign-up with date, time, scan, reminder; desk alerted; no price', b.intent === 'dayzero_rsvp' && /Day Zero/.test(b.reply) && /1 January, 7:00 AM/.test(b.reply) && /31 Dec/.test(b.reply) && b.alert && !/₹/.test(b.reply) && b.response.lead_attributes.inf_dayzero === 'yes');
   b = await B('Gift a membership', '2026-12-23');
-  ok('"Gift a membership" → asks receiver name/number + plan, payment link, handoff', b.intent === 'giftpass' && /mobile number/.test(b.reply) && /payment link/.test(b.reply) && b.alert && b.response.lead_attributes.inf_handoff === 'yes');
+  ok('"Gift a membership" → asks receiver name/number + plan, payment link, handoff', b.intent === 'giftpass' && /mobile number/.test(b.reply) && /payment link/.test(b.reply) && b.alert && !b.response.lead_attributes.inf_handoff);
   b = await B('Join together', '2026-12-21');
-  ok('"Join together" → asks partner details, both get Blueprint + joint PT, till 1 Jan, handoff', b.intent === 'together' && /both/.test(b.reply) && /joint PT/.test(b.reply) && /1 Jan/.test(b.reply) && b.response.lead_attributes.inf_handoff === 'yes');
+  ok('"Join together" → asks partner details, both get Blueprint + joint PT, till 1 Jan, handoff', b.intent === 'together' && /both/.test(b.reply) && /joint PT/.test(b.reply) && /1 Jan/.test(b.reply) && !b.response.lead_attributes.inf_handoff);
   b = await B('Join now', '2027-01-02');
   ok('"Join now" on 2 Jan names the Day Zero joining bonus', b.intent === 'interested' && /Day Zero joining bonus/.test(b.reply));
   b = await B('Know more', '2026-12-15');
-  ok('15 Dec "Know more": Pre-Reno without the old 6-month ₹15,000 line', /Pre-Renovation/.test(b.reply) && !/15,000/.test(b.reply));
+  ok('15 Dec "Know more": New Year Special, no Pre-Reno or ₹15,000', /New Year Special/.test(b.reply) && !/Pre-Renovation/.test(b.reply) && !/15,000/.test(b.reply));
+  b = await B('pre renovation offer', '2026-12-15');
+  ok('old Pre-Reno price asked → closed, desk will call, New Year Special shown, alert', b.intent === 'prereno' && /closed/.test(b.reply) && /New Year Special/.test(b.reply) && b.alert && !b.response.lead_attributes.inf_handoff);
+  for (const [msg, want] of [['prise', 'price'], ['plans', 'price'], ['hy', 'greeting'], ['kab khulta hai', 'timings'], ['demo class', 'trial'], ['please call', 'callback'], ['admission lena hai', 'interested'], ['renew', 'renewal'], ['freeze my membership', 'member_service|unclear|other_question']]) {
+    b = await B(msg, '2026-12-15');
+    ok(`wording "${msg}" → ${want}`, want.split('|').includes(b.intent));
+  }
   for (const btn of ['Join now', "I'm in", 'I’m in', 'Reserve my spot', 'Lock my price']) {
     b = await B(btn, '2026-12-20');
     ok(`"${btn}" → interested, desk alerted`, b.intent === 'interested' && b.alert);
@@ -229,7 +235,7 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   b = await B("Can't make it", '2026-12-31');
   ok('"Can\'t make it" → keeps the scan open, asks for a new slot, alerts desk', b.intent === 'cant_make_it' && /new slot/.test(b.reply) && b.alert);
   b = await B('REPORT', '2027-01-01');
-  ok('"REPORT" → coach explains the scan, handed to the desk', b.intent === 'scan_report' && /coach/.test(b.reply) && b.alert && b.response.lead_attributes.inf_handoff === 'yes');
+  ok('"REPORT" → coach explains the scan, handed to the desk', b.intent === 'scan_report' && /coach/.test(b.reply) && b.alert && !b.response.lead_attributes.inf_handoff);
   b = await B('Book first session', '2027-01-02');
   ok('"Book first session" → asks when, shows address, alerts desk', b.intent === 'book_session' && /first session/.test(b.reply) && /Sector 86/.test(b.reply) && b.alert);
   for (const btn of ['Call the gym', 'Call me now']) {
