@@ -30,6 +30,7 @@ export default async function handler(req, res) {
     // Which parameter carried the text (helps confirm EasySocial's wiring; never logs the key).
     console.log('[concierge] in', JSON.stringify({ from: src.key || 'none', platform: p.platform || '', params: Object.keys(p).filter(k => k !== 'key') }));
     const { out, log, state } = await handleMessage(p);
+    console.log('[concierge] got', JSON.stringify({ text: String(src.value ?? '').slice(0, 60), intent: state?.intent || out?.intent, source: state?.source || '' }));
     if (log) {
       const job = sendToSheet(log);
       try { waitUntil(job); } catch { await job; } // outside Vercel (local server) just wait
