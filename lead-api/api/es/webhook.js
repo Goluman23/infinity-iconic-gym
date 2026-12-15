@@ -5,6 +5,7 @@
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { send } from '../../lib/http.js';
+import { rememberMessage } from '../../lib/last-message.js';
 
 export const config = { api: { bodyParser: false } };
 
@@ -49,6 +50,8 @@ export default async function handler(req, res) {
   let evt = {}; try { evt = JSON.parse(raw.toString('utf8') || '{}'); } catch { return send(res, 400, { error: 'Body must be JSON' }); }
   const events = summarise(evt);
   console.log('[es-webhook]', JSON.stringify(events));
+  // Keep each person's real latest message so the concierge can use it (button taps reach EasySocial's flow with stale text).
+  await Promise.all(events.filter(e => e.type === 'wa_message' && e.from && e.text).map(e => rememberMessage(e.from, e.text)));
   // Log to the lead sheet's Apps Script (SHEET_LOG_URL), or any FORWARD_WEBHOOK_URL you set.
   const fwd = (process.env.FORWARD_WEBHOOK_URL || process.env.SHEET_LOG_URL || '').trim();
   if (fwd) {

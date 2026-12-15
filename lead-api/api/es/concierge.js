@@ -9,6 +9,7 @@ import { send } from '../../lib/http.js';
 import { input } from '../../lib/es-brain-http.js';
 import { handleMessage, pickMessage } from '../../lib/concierge/index.js';
 import { sendToSheet } from '../../lib/concierge/log.js';
+import { freshMessage } from '../../lib/last-message.js';
 
 export function keyOk(req, q) {
   const want = (process.env.CONCIERGE_KEY || process.env.ES_BRAIN_KEY || '').trim();
@@ -23,10 +24,19 @@ const FALLBACK = 'Hey 👋 Thanks for writing to Infinity Iconic. Our team will 
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
-  const { p } = await input(req);
+  let { p } = await input(req);
   if (!keyOk(req, p)) return send(res, 401, { error: 'Missing or wrong key' });
   try {
-    const src = pickMessage(p);
+    let src = pickMessage(p);
+    // WhatsApp: prefer the real latest message from the webhook (EasySocial passes stale text for button taps).
+    if ((p.platform || 'whatsapp') !== 'instagram' && !String(p.intent || '').trim()) {
+      const f = await freshMessage(p.phone ?? p.contact_number);
+      if (f && f.text !== src.value) {
+        console.log('[concierge] stale text replaced', JSON.stringify({ was: String(src.value).slice(0, 40), now: f.text.slice(0, 40) }));
+        p = { ...p, message: f.text }; for (const k of ['last_message', 'n8n_input_message', 'user_input', 'input', 'text', 'msg']) delete p[k];
+        src = pickMessage(p);
+      }
+    }
     // Which parameter carried the text (helps confirm EasySocial's wiring; never logs the key).
     console.log('[concierge] in', JSON.stringify({ from: src.key || 'none', platform: p.platform || '', params: Object.keys(p).filter(k => k !== 'key') }));
     const { out, log, state } = await handleMessage(p);
