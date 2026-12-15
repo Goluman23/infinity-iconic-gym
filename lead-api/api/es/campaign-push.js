@@ -46,8 +46,13 @@ export default async function handler(req, res) {
   if (!contacts.length) return send(res, 400, { error: 'contacts must be a non-empty array of {name, phone}' });
 
   const wantLive = body.live === true;
+  // Test send: one contact, only an allow-listed number (TEST_PHONES, default Ritesh's). Skips the
+  // "already sent" check and is not written to the campaign ledger, so it can be repeated freely.
+  const testPhones = env('TEST_PHONES', '919990295959').split(',').map(x => normalizePhone(x.trim())).filter(Boolean);
+  const isTest = body.test === true;
+  if (isTest && !(contacts.length === 1 && testPhones.includes(normalizePhone(contacts[0].phone)))) return send(res, 400, { error: 'test sends go to one allow-listed test number only' });
   let already = [], ledgerError = '';
-  try { already = await sentTo([c.id, ...(c.excludeCampaigns || [])]); } catch (e) { ledgerError = e.message; }
+  if (!isTest) { try { already = await sentTo([c.id, ...(c.excludeCampaigns || [])]); } catch (e) { ledgerError = e.message; } }
   // allowNoLedger: true lets a first batch go out before the Campaign log tab exists; pass earlier batches in `exclude`.
   if (wantLive && ledgerError && body.allowNoLedger !== true) return send(res, 503, { error: `Cannot check who already got it (${ledgerError}) — nothing sent` });
 
@@ -85,7 +90,7 @@ export default async function handler(req, res) {
   }
   const at = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
   let logged = true;
-  try { await record(results.map(r => ({ 'Time (IST)': at, Campaign: c.id, Phone: r.phone, 'First name': r.first_name, Source: r.source, List: String(body.list || '').slice(0, 60), Result: r.result, Error: r.error || '' }))); }
+  if (!isTest) try { await record(results.map(r => ({ 'Time (IST)': at, Campaign: c.id, Phone: r.phone, 'First name': r.first_name, Source: r.source, List: String(body.list || '').slice(0, 60), Result: r.result, Error: r.error || '' }))); }
   catch (e) { logged = false; console.log('[campaign] ledger write failed', e.message); }
   const sent = results.filter(r => r.result === 'sent').length;
   return send(res, 200, { ok: true, live: true, ...summary, sent, failed: results.length - sent, remaining: list.length - batch.length, logged,
