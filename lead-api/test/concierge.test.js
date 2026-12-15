@@ -200,7 +200,7 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   b = await B('Know more', '2026-12-20');
   ok('"Know more" → live offer (Blueprint, start till 15 Jan), no AI', b.intent === 'offer' && /2027 Blueprint/.test(b.reply) && /15 Jan/.test(b.reply) && /31 Dec/.test(b.reply));
   b = await B('Renew now', '2026-12-18');
-  ok('"Renew now" → renewal, +1 month on 18-month line, desk alerted, bot keeps chat', b.intent === 'renewal' && /18-month plan before 31 Dec/.test(b.reply) && b.alert && !b.response.lead_attributes.inf_handoff);
+  ok('"Renew now" → renewal, +1 month on 18-month line, desk alerted, bot keeps chat', b.intent === 'renewal' && /18-month plan before 31 Dec/.test(b.reply) && /18-month renewal: \*₹33,000/.test(b.reply) && b.alert && !b.response.lead_attributes.inf_handoff);
   b = await B('Renew now', '2027-01-05');
   ok('renewal after 31 Dec has no expired bonus line', b.intent === 'renewal' && !/31 Dec/.test(b.reply));
   b = await B('Refer a friend', '2026-12-19');

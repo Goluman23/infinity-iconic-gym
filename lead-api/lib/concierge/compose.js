@@ -84,9 +84,10 @@ export function compose(j, now = new Date()) {
                          : `✨ 10,000 sq ft of premium kit — strength, cardio, functional and a rooftop zone.\n🧖 Steam, showers, lockers and changing rooms · ❄️ fully air-conditioned · 🚗 valet parking.\n\nBest seen in person — your first session is free. When would you like to come? 🙂`),
     renewal: () => {
       const r = memberOfferAt('renew18', now, H ? 'hinglish' : 'en');
+      const price = r && r.price ? (H ? `\n💳 18 mahine ka renewal: *${r.price}*` : `\n💳 18-month renewal: *${r.price}*`) : '';
       return H
-        ? `Shukriya${first ? ' ' + first : ''} 💪 Hamari membership desk aapko jaldi call karke renewal options batayegi.${r ? `\n\n🎁 *${r.text}*.` : ''}\n\nAbhi baat karni ho to *${DESK}*.`
-        : `Thanks${first ? ', ' + first : ''} 💪 Our membership desk will call you shortly with your renewal options.${r ? `\n\n🎁 *${r.text}*.` : ''}\n\nPrefer to call now? *${DESK}*.`;
+        ? `Shukriya${first ? ' ' + first : ''} 💪 Hamari membership desk aapko jaldi call karke renewal options batayegi.${r ? `\n\n🎁 *${r.text}*.${price}` : ''}\n\nAbhi baat karni ho to *${DESK}*.`
+        : `Thanks${first ? ', ' + first : ''} 💪 Our membership desk will call you shortly with your renewal options.${r ? `\n\n🎁 *${r.text}*.${price}` : ''}\n\nPrefer to call now? *${DESK}*.`;
     },
     referral: () => {
       const r = memberOfferAt('referral2027', now, H ? 'hinglish' : 'en');

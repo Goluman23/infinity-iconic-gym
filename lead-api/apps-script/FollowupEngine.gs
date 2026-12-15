@@ -112,6 +112,7 @@ function offerAt(now = new Date(), lang = 'en') {
 // renewal / referral replies; never shown to non-members as an acquisition offer.
 const MEMBER_OFFERS = [
   { key: 'renew18', start: '2026-12-15', end: '2026-12-31', endLabel: '31 Dec',
+    price: '₹33,000', // 18-month renewal price (client, 15 Dec)
     en: 'Renew on the 18-month plan before 31 Dec and get 1 extra month free',
     hinglish: '31 Dec se pehle 18-month plan par renew karein aur 1 extra mahina free paayein' },
   { key: 'referral2027', start: '2026-12-15', end: '2027-01-10', endLabel: '10 Jan',
@@ -120,7 +121,7 @@ const MEMBER_OFFERS = [
 ];
 function memberOfferAt(kind, now = new Date(), lang = 'en') {
   const ymd = istYmd(now), o = MEMBER_OFFERS.find(x => x.key === kind && ymd >= x.start && ymd <= x.end);
-  return o ? { key: o.key, endLabel: o.endLabel, text: o[lang === 'hinglish' ? 'hinglish' : 'en'] } : null;
+  return o ? { key: o.key, endLabel: o.endLabel, price: o.price || '', text: o[lang === 'hinglish' ? 'hinglish' : 'en'] } : null;
 }
 
 function festivalOn(now = new Date()) {
