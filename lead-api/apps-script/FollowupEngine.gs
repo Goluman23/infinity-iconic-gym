@@ -66,11 +66,13 @@ const CAMPAIGNS = [
   // Phase 3 · Day Zero (1–3 Jan). TODO(client): confirm the Day Zero joining bonus wording before 29 Dec.
   { key: 'dayzero', start: '2027-01-01', end: '2027-01-03', endLabel: '3 Jan', emoji: '🎆', name: { en: 'Day Zero joining bonus', hinglish: 'Day Zero joining bonus' },
     bullets: { en: ['✅ Join between 1 and 3 Jan', '✅ The 2027 Blueprint', '✅ Day Zero joining bonus: an extra PT session'], hinglish: ['✅ 1 se 3 Jan ke beech join karein', '✅ 2027 Blueprint', '✅ Day Zero joining bonus: ek extra PT session'] },
+    summary: { en: 'join by 3 Jan and get the 2027 Blueprint plus an extra PT session', hinglish: '3 Jan tak join karein aur paayein 2027 Blueprint ke saath ek extra PT session' },
     offer: { en: 'Day Zero: join between 1 and 3 Jan and get the 2027 Blueprint plus a Day Zero joining bonus (an extra PT session)',
              hinglish: 'Day Zero: 1 se 3 Jan ke beech join karein aur paayein 2027 Blueprint ke saath Day Zero joining bonus (ek extra PT session)' } },
   // Phase 4 · Quit-Proof (4–10 Jan): attendance reward, counted from gym-software check-ins.
   { key: 'quitproof', start: '2027-01-04', end: '2027-01-10', endLabel: '10 Jan', emoji: '🏆', name: { en: 'Quit-Proof promise', hinglish: 'Quit-Proof promise' },
     bullets: { en: ['✅ Train 16 times in your first 30 days → 1 month free', '✅ The 2027 Blueprint', '🛡️ Accountability Promise: pro-rata refund if we don’t deliver a promised service (T&C apply)'], hinglish: ['✅ Pehle 30 din mein 16 baar train karein → 1 mahina free', '✅ 2027 Blueprint', '🛡️ Accountability Promise: promise ki service na milne par pro-rata refund (T&C)'] },
+    summary: { en: 'train 16 times in your first 30 days and get 1 month free, plus the 2027 Blueprint', hinglish: 'pehle 30 din mein 16 baar train karein aur 1 mahina free paayein, saath mein 2027 Blueprint' },
     offer: { en: 'The Quit-Proof promise: train 16 times in your first 30 days and get 1 month free, plus the 2027 Blueprint and the Infinity Accountability Promise (a pro-rata refund if we don’t deliver a promised service, subject to terms)',
              hinglish: 'Quit-Proof promise: pehle 30 din mein 16 baar train karein aur 1 mahina free paayein, saath mein 2027 Blueprint aur Infinity Accountability Promise (promise ki service na milne par pro-rata refund, terms ke hisaab se)' } },
   { key: 'newyear', start: '2027-01-11', end: '2027-01-31', endLabel: '31 Jan', emoji: '🎆', offer: null },
@@ -105,6 +107,7 @@ function offerAt(now = new Date(), lang = 'en') {
     name: c.name ? c.name[H ? 'hinglish' : 'en'] : (c.key === 'detox' ? 'Infinity Detox Offer' : 'offer'), pricesQuoted: !!c.pricesQuoted,
     text: c.offer[H ? 'hinglish' : 'en'],
     bullets: c.bullets ? c.bullets[H ? 'hinglish' : 'en'] : null,
+    summary: c.summary ? c.summary[H ? 'hinglish' : 'en'] : '',
     line: H ? `${c.emoji} ${c.offer.hinglish}, sirf ${c.endLabel} tak.` : `${c.emoji} ${c.offer.en}, only till ${c.endLabel}.` };
 }
 
@@ -229,7 +232,16 @@ function fastRules(message) {
     trialQ: /\b(trial|free session|free trial|demo|demo session|trial class|first session free|try (the gym|once))\b/,
     joinQ: /\b(admission (lena|leni|karna|karwana|chahiye)|registration (karna|karwana)|enroll|enrol|sign me up|i want to join|i wanna join|want to join|wanna join|join karna (hai|chahta|chahti)|join karni hai|membership (lena|leni) (hai|chahta|chahti)|interested in (joining|the membership|membership)|how (do|can) i join|ready to join)\b/,
     ack: /^(thanks?|thank you|thank u|thx|ty|tysm|shukriya|dhanyavad|ok+|okay|okk+|k|done|sure|great|nice|cool|👍|🙏|🙂|😊|👌|❤️|🔥)[!. 👍🙏🙂]*$/,
+    // The New Year Special (14–31 Dec) as people still quote it from the ads: compose() answers it as a price ask while it runs, and as closed from 1 Jan.
+    nyold: /(new ?year special|new ?year (offer|price|deal)|ny special|lock (the|my) (new year|2027)|\b24,?000\b|\b24k\b|\b18,?000\b|\b12,?000\b|before 31 ?dec)/,
     prereno: /(pre.?reno|renovation (offer|wala|price)|22,?222|14,?444|15,?000|15k|old (offer|price)|purana offer|last (offer|price))/,
+    // Annoyed with our replies → a person takes over.
+    frustrated: /(same (reply|message|answer|thing)|already (told|asked|said)|not answering|no proper (reply|answer)|irrelevant|useless|stupid|are you a bot|is this a bot|\brobot\b|bakwas|faltu|reply (properly|sahi se|theek se)|answer (my|the) question|samajh nahi aa raha|kya bol rahe ho|\?\?\?+)/,
+    blueprintQ: /\bblue ?print\b/,
+    ptQ: /\b(personal trainer|personal training|pt session|pt sessions|\bpt\b|one on one|1 on 1|1-on-1)\b/,
+    ladiesQ: /\b(ladies|lady trainer|female trainer|women|woman|girls|mahila|female batch)\b/,
+    coupleQ: /\b(couple|family pass|family plan|family membership|husband|wife|spouse|with my (partner|friend|brother|sister|mother|father))\b/,
+    planPick: /^(?:(?:i want|i'?ll take|i will take|mujhe|main|we want)\s+)?(?:the\s+)?(3|6|12|18|three|six|twelve|eighteen)\s*(?:months?|mahine|mahina|month plan|mahine ka( plan)?|m)\b/,
     renewQ: /\b(renew|renewal|renewing|membership (extend|badhana|badhani)|expir(e|ed|ing|y)|khatam ho (raha|rahi|gaya|gayi))/,
     btnRenewal: /^(renew now|renew karein|renew my membership|i want to renew)[!. 👍🙂]*$/,
     btnReferral: /^(refer a friend|dost refer karein|i want to refer( a friend)?)[!. 👍🙂]*$/,
@@ -251,6 +263,7 @@ function fastRules(message) {
   const sharedPhone = num ? num[1] : '';
   // Opt-out first (incl. WhatsApp's "Stop promotions" button): short messages only, so "don't stop the offer" questions still reach Claude.
   if (RX.optout.test(m) && m.split(' ').length <= 6 && !/\?/.test(m)) intent = 'optout';
+  else if (RX.frustrated.test(m)) intent = 'frustrated';
   else if (RX.btnRenewal.test(m)) intent = 'renewal';
   else if (RX.btnReferral.test(m)) intent = 'referral';
   else if (RX.btnOffer.test(m)) intent = 'offer';
@@ -263,20 +276,26 @@ function fastRules(message) {
   else if (RX.btnBook.test(m)) intent = 'book_session';
   else if (RX.btnCallGym.test(m)) intent = 'callback';
   else if (RX.prereno.test(m) && !RX.complaintish.test(m)) intent = 'prereno';
+  else if (RX.nyold.test(m) && !RX.complaintish.test(m)) intent = 'nyold';
   else if (RX.interested.test(m) || RX.btnInterested.test(m)) intent = 'interested';
   else if (sharedPhone) { intent = 'phone_shared'; w = when(m.replace(/(?:\+?91[\s-]*)?[6-9](?:[\s-]*\d){9}/, ' ')); }
   else if (RX.callback.test(m)) intent = 'callback';
   else if (RX.visit.test(m)) { intent = 'visit_plan'; w = when(m); }
   else if (slotOnly(m)) { intent = 'visit_plan'; w = when(m); }
   else if (RX.human.test(m)) intent = 'human';
+  else if (short && RX.planPick.test(m)) intent = 'plan_pick';
+  else if (RX.blueprintQ.test(m) && !RX.complaintish.test(m)) intent = 'blueprint';
   else if (RX.joinQ.test(m)) intent = 'interested';
   else if (short && RX.renewQ.test(m)) intent = 'renewal';
+  else if (RX.coupleQ.test(m) && !RX.complaintish.test(m) && m.split(' ').length <= 12) intent = 'couple';
   else if (RX.price.test(m) && !RX.timing.test(m) && !/\b(freeze|pause|hold|transfer|cancel|refund|my membership|meri membership|mera membership|attendance|card|invoice|receipt)\b/.test(m)) intent = 'price';
   // Quick answers only for short, plain questions; longer or unhappy messages go to the AI (complaint, specifics).
   else if (short && RX.trialQ.test(m)) intent = 'trial';
   else if (short && RX.offerQ.test(m)) intent = 'offer';
   else if (short && RX.location.test(m)) intent = 'location';
   else if (short && (RX.hours.test(m) || /^(timing|timings|time|hours)[?.!]*$/.test(m))) intent = 'timings';
+  else if (RX.ladiesQ.test(m) && !RX.complaintish.test(m) && m.split(' ').length <= 12) intent = 'ladies';
+  else if (RX.ptQ.test(m) && !RX.complaintish.test(m) && m.split(' ').length <= 12) intent = 'pt';
   else if (short && RX.classesQ.test(m)) intent = 'classes';
   else if (short && m.split(' ').length <= 3 && RX.facilitiesQ.test(m)) intent = 'facilities';
   else if (RX.greet.test(m) || (RX.adClick.test(m) && m.split(' ').length <= 14)) intent = 'greeting';
@@ -299,7 +318,7 @@ function fastRules(message) {
 
 const PLACE = {
   address: '2nd Floor, Plot 4P, Main Bypass Road, above Mittal Foam House, near Amolik Chowk, Sector 86',
-  map: 'https://www.google.com/maps/search/?api=1&query=INFINITY+GYM+BY+EQ+ICONIC&query_place_id=ChIJYTG1AgDdDDkRoW254Z2Ly4A',
+  map: 'https://eqiconic.com/map',
   review: 'https://search.google.com/local/writereview?placeid=ChIJYTG1AgDdDDkRoW254Z2Ly4A',
   hours: 'Mon–Sat 5 AM–11 PM · Sun 12–9 PM',
   desk: '+91 99530 04008',

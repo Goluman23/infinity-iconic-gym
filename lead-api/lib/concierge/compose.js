@@ -27,7 +27,7 @@ export function compose(j, now = new Date()) {
   // What this chat already saw in the last 24 h (lib/concierge/memory.js); empty for a new chat.
   const seen = j.seen || { count: {}, offerShown: false };
   const times = k => seen.count[k] || 0;
-  const offerSummary = offerLive && OFFER.bullets ? OFFER.bullets.map(b => b.replace(/^[✅🛡️\s]+/u, '')).join(' · ') : (offerLive ? OFFER.text : '');
+  const offerSummary = offerLive && OFFER.summary ? OFFER.summary : offerLive && OFFER.bullets ? OFFER.bullets.map(b => b.replace(/^[✅🛡️\s]+/u, '')).join(' · ') : (offerLive ? OFFER.text : '');
   const planN = ((j.message || '').match(/\b(3|6|12|18|three|six|twelve|eighteen)\b/i) || [])[1] || '';
   const planLabel = ({ three: '3', six: '6', twelve: '12', eighteen: '18' })[planN.toLowerCase()] || planN;
   const hoursNote = j.hoursConflict
@@ -43,8 +43,8 @@ export function compose(j, now = new Date()) {
   const holiLine = HOLI ? `\n\n${HOLI}` : '';
   const place = `📍 ${ADDRESS}\n🗺️ ${MAP}\n🕔 ${HOURS}${HOLI ? '\n' + HOLI : ''}`;
   const MENU_HINT = H
-    ? 'Bas likhiye: *price*, *offer*, *location*, *timings* — ya bataiye aap kab aana chahenge 🙂'
-    : 'Just type *price*, *offer*, *location* or *timings* — or tell us when you\'d like to drop in 🙂';
+    ? 'Kya jaanna chahenge — *plans aur price*, *timings*, ya aapka *free session* book kar doon? 🙂'
+    : 'What would you like to know — *plans & prices*, *timings*, or shall I book your *free session*? 🙂';
 
   // Never let a written reply contain a price.
   const hasPrice = s => /₹|\brs\.?\s*\d|\binr\b|\d[\d,]{2,}\s*(\/-|rupees|per month|a month|\/month|pm\b)/i.test(s);
@@ -84,8 +84,8 @@ export function compose(j, now = new Date()) {
       ? `Seedha jawab${first ? ' ' + first : ''}: plans lagbhag *₹2,000–4,000 mahina (+ GST)* padte hain — jitna lamba plan, utna kam mahine ka kharcha.\n\nAap kaunsa soch rahe hain: *3, 6 ya 12 mahine*? Bataiye, team exact price bhej degi — ya quick call ke liye *CALL ME* likhiye.`
       : `Quick answer${first ? ', ' + first : ''}: plans work out to about *₹2,000–4,000 a month (+ GST)* — the longer the plan, the less you pay per month.\n\nWhich are you thinking of: *3, 6 or 12 months*? Tell me and our team will send you the exact figure — or type *CALL ME* for a quick call.`),
     offer_again: () => !offerLive ? T.offer() : (H
-      ? `Abhi *${OFFER.name}* chal raha hai — ${offerSummary}. Sirf *${OFFER.endLabel}* tak.\n\nAapke liye hold karwa doon? *YES* likhiye — ya bataiye kab aayenge 🙂`
-      : `It's the *${OFFER.name}* — ${offerSummary}. Only till *${OFFER.endLabel}*.\n\nShall I ask the team to hold it for you? Reply *YES* — or tell me when you'd like to drop in 🙂`),
+      ? `Abhi *${OFFER.name}* chal raha hai: ${offerSummary}. Sirf *${OFFER.endLabel}* tak.\n\nAapke liye hold karwa doon? *YES* likhiye — ya bataiye kab aayenge 🙂`
+      : `It's the *${OFFER.name}*: ${offerSummary}. Only till *${OFFER.endLabel}*.\n\nShall I ask the team to hold it for you? Reply *YES* — or tell me when you'd like to drop in 🙂`),
     greeting_again: () => (H ? `Hi again${first ? ' ' + first : ''} 👋 Bataiye kya madad karoon — *plans aur price*, *timings*, ya *free session* book karna?`
                              : `Hi again${first ? ' ' + first : ''} 👋 What can I help with — *plans & prices*, *timings*, or booking your *free session*?`),
     repeat: () => (H
