@@ -82,6 +82,8 @@ for (const [msg, want, re] of [
 }
 ok('"membership freeze karni hai" → member_service', fastRules('membership freeze karni hai').intent === 'member_service');
 ok('"dost refer karna hai" → referral', fastRules('dost refer karna hai').intent === 'referral');
+ok('Hinglish detected in "same reply kyun bhej rahe ho"', fastRules('same reply kyun bhej rahe ho').lang === 'hinglish');
+ok('Hinglish detected in "6 mahine"', fastRules('6 mahine').lang === 'hinglish');
 ok('"6 mahine" → plan_pick', fastRules('6 mahine').intent === 'plan_pick');
 ok('"I want to join" still → interested', fastRules('I want to join').intent === 'interested');
 

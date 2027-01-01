@@ -4,7 +4,7 @@
 export function fastRules(message) {
   const m = (message || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-  const HINGLISH = /\b(hai|hain|hu|hoon|kya|kal|aaj|subah|shaam|sham|raat|karo|karna|karu|mein|nahi|kitna|kitne|ji|bhai|aap|aapka|batao|chahiye|kaise|kab|wala|aaunga|aaungi|aayenge|aa raha|aa rahi|bhejo|bhejna|bhejiye)\b/;
+  const HINGLISH = /\b(hai|hain|hu|hoon|kya|kal|aaj|subah|shaam|sham|raat|karo|karna|karu|mein|nahi|kitna|kitne|ji|bhai|aap|aapka|batao|chahiye|kaise|kab|wala|aaunga|aaungi|aayenge|aa raha|aa rahi|bhejo|bhejna|bhejiye|kyun|kyu|mahine|mahina|shukriya|dhanyavad|theek|accha|acha|haan|milega|milegi|rahe|raha|rahi)\b/;
   const lang = /[ऀ-ॿ]/.test(m) ? 'hinglish' : HINGLISH.test(m) ? 'hinglish' : 'en';
 
   // When are they coming? Builds a short English phrase like "tomorrow evening at 6 PM".
