@@ -86,6 +86,8 @@ export function fastRules(message) {
     ptQ: /\b(personal trainer|personal training|pt session|pt sessions|\bpt\b|one on one|1 on 1|1-on-1)\b/,
     ladiesQ: /\b(ladies|lady trainer|female trainer|women|woman|girls|mahila|female batch)\b/,
     coupleQ: /\b(couple|family pass|family plan|family membership|husband|wife|spouse|with my (partner|friend|brother|sister|mother|father))\b/,
+    memberQ: /\b(freeze|unfreeze|pause my|refund|cancel my membership|transfer my membership|membership (freeze|transfer|cancel)|attendance|my trainer|trainer change|change (my )?trainer)\b/,
+    referQ: /\b(refer|referral|refer karna|dost ko (laana|lana|join))\b/,
     planPick: /^(?:(?:i want|i'?ll take|i will take|mujhe|main|we want)\s+)?(?:the\s+)?(3|6|12|18|three|six|twelve|eighteen)\s*(?:months?|mahine|mahina|month plan|mahine ka( plan)?|m)\b/,
     renewQ: /\b(renew|renewal|renewing|membership (extend|badhana|badhani)|expir(e|ed|ing|y)|khatam ho (raha|rahi|gaya|gayi))/,
     btnRenewal: /^(renew now|renew karein|renew my membership|i want to renew)[!. 👍🙂]*$/,
@@ -128,6 +130,8 @@ export function fastRules(message) {
   else if (RX.visit.test(m)) { intent = 'visit_plan'; w = when(m); }
   else if (slotOnly(m)) { intent = 'visit_plan'; w = when(m); }
   else if (RX.human.test(m)) intent = 'human';
+  else if (RX.memberQ.test(m) && !RX.complaintish.test(m.replace(/\b(refund|cancel|freeze)\b/g, ''))) intent = 'member_service';
+  else if (RX.referQ.test(m) && m.split(' ').length <= 10) intent = 'referral';
   else if (short && RX.planPick.test(m)) intent = 'plan_pick';
   else if (RX.blueprintQ.test(m) && !RX.complaintish.test(m)) intent = 'blueprint';
   else if (RX.joinQ.test(m)) intent = 'interested';
