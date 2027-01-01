@@ -80,6 +80,8 @@ for (const [msg, want, re] of [
   const r = await say(msg, { name: 'Test', phone: '9198000' + Math.floor(Math.random() * 1e5).toString().padStart(5, '0') });
   ok(`"${msg}" → ${want}`, r.out.intent === want && re.test(r.out.reply));
 }
+ok('"membership freeze karni hai" → member_service', fastRules('membership freeze karni hai').intent === 'member_service');
+ok('"dost refer karna hai" → referral', fastRules('dost refer karna hai').intent === 'referral');
 ok('"6 mahine" → plan_pick', fastRules('6 mahine').intent === 'plan_pick');
 ok('"I want to join" still → interested', fastRules('I want to join').intent === 'interested');
 
