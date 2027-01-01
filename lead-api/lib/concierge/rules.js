@@ -77,6 +77,8 @@ export function fastRules(message) {
     trialQ: /\b(trial|free session|free trial|demo|demo session|trial class|first session free|try (the gym|once))\b/,
     joinQ: /\b(admission (lena|leni|karna|karwana|chahiye)|registration (karna|karwana)|enroll|enrol|sign me up|i want to join|i wanna join|want to join|wanna join|join karna (hai|chahta|chahti)|join karni hai|membership (lena|leni) (hai|chahta|chahti)|interested in (joining|the membership|membership)|how (do|can) i join|ready to join)\b/,
     ack: /^(thanks?|thank you|thank u|thx|ty|tysm|shukriya|dhanyavad|ok+|okay|okk+|k|done|sure|great|nice|cool|👍|🙏|🙂|😊|👌|❤️|🔥)[!. 👍🙏🙂]*$/,
+    // The New Year Special (14–31 Dec) as people still quote it from the ads: compose() answers it as a price ask while it runs, and as closed from 1 Jan.
+    nyold: /(new ?year special|new ?year (offer|price|deal)|ny special|lock (the|my) (new year|2027)|\b24,?000\b|\b24k\b|\b18,?000\b|\b12,?000\b|before 31 ?dec)/,
     prereno: /(pre.?reno|renovation (offer|wala|price)|22,?222|14,?444|15,?000|15k|old (offer|price)|purana offer|last (offer|price))/,
     renewQ: /\b(renew|renewal|renewing|membership (extend|badhana|badhani)|expir(e|ed|ing|y)|khatam ho (raha|rahi|gaya|gayi))/,
     btnRenewal: /^(renew now|renew karein|renew my membership|i want to renew)[!. 👍🙂]*$/,
@@ -111,6 +113,7 @@ export function fastRules(message) {
   else if (RX.btnBook.test(m)) intent = 'book_session';
   else if (RX.btnCallGym.test(m)) intent = 'callback';
   else if (RX.prereno.test(m) && !RX.complaintish.test(m)) intent = 'prereno';
+  else if (RX.nyold.test(m) && !RX.complaintish.test(m)) intent = 'nyold';
   else if (RX.interested.test(m) || RX.btnInterested.test(m)) intent = 'interested';
   else if (sharedPhone) { intent = 'phone_shared'; w = when(m.replace(/(?:\+?91[\s-]*)?[6-9](?:[\s-]*\d){9}/, ' ')); }
   else if (RX.callback.test(m)) intent = 'callback';
