@@ -222,6 +222,14 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
   ok('15 Dec "Know more": New Year Special, no Pre-Reno or ₹15,000', /New Year Special/.test(b.reply) && !/Pre-Renovation/.test(b.reply) && !/15,000/.test(b.reply));
   b = await B('pre renovation offer', '2026-12-15');
   ok('old Pre-Reno price asked → closed, desk will call, New Year Special shown, alert', b.intent === 'prereno' && /closed/.test(b.reply) && /New Year Special/.test(b.reply) && b.alert && !b.response.lead_attributes.inf_handoff);
+  b = await B('Hi! I want to lock the New Year Special price.', '2026-12-28');
+  ok('NY Special ad text before 31 Dec → price reply with the prices, no alert', b.intent === 'price' && /24,000/.test(b.reply) && !b.alert);
+  b = await B('Hi! I want to lock the New Year Special price.', '2027-01-01');
+  ok('NY Special ad text on 1 Jan → closed on 31 Dec, team will call, Day Zero shown, alert', b.intent === 'nyold' && /closed on \*31 Dec\*/.test(b.reply) && /Day Zero/.test(b.reply) && b.alert && !/24,000/.test(b.reply));
+  b = await B('Hi! I want to lock my 2027 at Infinity before 31 Dec. Which plan suits me?', '2027-01-02');
+  ok('"lock my 2027 before 31 Dec" on 2 Jan → closed reply', b.intent === 'nyold');
+  b = await B('12 months 24000 wala plan chahiye', '2027-01-05');
+  ok('₹24,000 quoted on 5 Jan → closed, Quit-Proof shown', b.intent === 'nyold' && /Quit-Proof/.test(b.reply));
   for (const [msg, want] of [['prise', 'price'], ['plans', 'price'], ['hy', 'greeting'], ['kab khulta hai', 'timings'], ['demo class', 'trial'], ['please call', 'callback'], ['admission lena hai', 'interested'], ['renew', 'renewal']]) {
     b = await B(msg, '2026-12-15');
     ok(`wording "${msg}" → ${want}`, want.split('|').includes(b.intent));

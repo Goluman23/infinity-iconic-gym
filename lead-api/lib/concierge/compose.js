@@ -121,6 +121,9 @@ export function compose(j, now = new Date()) {
     prereno: () => (H
       ? `Haan ji${first ? ' ' + first : ''} 🙂 Pre-Renovation Offer ab band ho chuka hai — par aap pareshan na hon, hamari team aapko jaldi call karke dekhegi ki aapke liye best kya ho sakta hai.${offerLive ? `\n\nAbhi chal raha hai:\n\n${offerBlock}` : ''}\n\nAbhi baat karni ho to *${DESK}*.`
       : `Thanks for asking${first ? ', ' + first : ''} 🙂 The Pre-Renovation Offer has now closed — but don't worry, our team will call you shortly to see what we can do for you.${offerLive ? `\n\nHere's what's on right now:\n\n${offerBlock}` : ''}\n\nPrefer to call now? *${DESK}*.`),
+    nyold: () => (H
+      ? `Shukriya${first ? ' ' + first : ''} 🙂 New Year Special *31 Dec* ko band ho gaya — par aap pareshan na hon, hamari team aapko jaldi call karke dekhegi ki aapke liye best kya ho sakta hai.${offerLive ? `\n\nAbhi chal raha hai:\n\n${offerBlock}` : ''}\n\nAbhi baat karni ho to *${DESK}*.`
+      : `Thanks for asking${first ? ', ' + first : ''} 🙂 The New Year Special closed on *31 Dec* — but don't worry, our team will call you shortly to see what we can do for you.${offerLive ? `\n\nHere's what's on right now:\n\n${offerBlock}` : ''}\n\nPrefer to call now? *${DESK}*.`),
     trial: () => (H ? `Haan ji${first ? ' ' + first : ''} 🙌 Aapka *pehla session free* hai — gym tour, ek workout aur hamare trainer se baat.\n\nBas bataiye kab aana chahenge (jaise *kal shaam 7 baje*).\n\n📍 ${ADDRESS}\n🕔 ${HOURS}`
                      : `Yes${first ? ', ' + first : ''} 🙌 Your *first session is free* — a tour, a workout and a chat with our trainer.\n\nJust tell us when you'd like to come (e.g. *tomorrow 7 PM*).\n\n📍 ${ADDRESS}\n🕔 ${HOURS}`),
     thanks: () => (H ? `Aapka swagat hai 🙌 Kabhi bhi zarurat ho, hum yahin hain. Bas bataiye kab aana chahenge 🙂`
@@ -135,13 +138,15 @@ export function compose(j, now = new Date()) {
                       : `Hey 👋 Here's how I can help. ${MENU_HINT}\n\nTo chat with our team, type *human*.`),
   };
 
-  const intent = T[j.intent] ? j.intent : 'unclear';
+  // While the New Year Special runs, quoting it is just a price ask; from 1 Jan it gets the "closed, team will call" reply.
+  const asked = j.intent === 'nyold' && OFFER && OFFER.key === 'reserve2027' ? 'price' : j.intent;
+  const intent = T[asked] ? asked : 'unclear';
   const message = T[intent]();
   // referral stays with the bot (it asks for the friend's number next); renewal goes to the desk.
   // Only these move the chat to the team inbox (bot goes quiet there until someone clicks End Chat). Everything else
   // alerts the desk by email but the bot keeps answering, so chats don't get stuck with nobody replying.
   const HANDOFF = ['member_service', 'complaint', 'human'];
-  const ALERT = ['interested', 'visit_plan', 'callback', 'phone_shared', 'renewal', 'referral', 'member_service', 'complaint', 'human', 'scan_report', 'cant_make_it', 'book_session', 'dayzero_rsvp', 'giftpass', 'together', 'prereno'];
+  const ALERT = ['interested', 'visit_plan', 'callback', 'phone_shared', 'renewal', 'referral', 'member_service', 'complaint', 'human', 'scan_report', 'cant_make_it', 'book_session', 'dayzero_rsvp', 'giftpass', 'together', 'prereno', 'nyold'];
 
   const lead_attributes = {
     inf_intent: intent,

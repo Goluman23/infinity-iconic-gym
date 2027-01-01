@@ -5,6 +5,7 @@ const env = k => (process.env[k] || '').trim();
 
 const LABEL = {
   prereno: '🏷️ Asked for the old Pre-Renovation price — call and decide',
+  nyold: '🏷️ Asked for the New Year Special after 31 Dec — call and decide',
   visit_plan: '🏃 Visit planned',
   interested: '🔥 Interested in the offer — call now',
   callback: '📞 Call-back requested',
