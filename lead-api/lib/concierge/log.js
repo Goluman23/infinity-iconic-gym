@@ -5,6 +5,9 @@ const env = k => (process.env[k] || '').trim();
 
 const LABEL = {
   prereno: '🏷️ Asked for the old Pre-Renovation price — call and decide',
+  repeat: '🔁 Asked the same thing 3 times — call now and sort it out',
+  frustrated: '😤 Unhappy with the bot replies — reply personally now',
+  plan_pick: '💬 Picked a plan length — send the exact price',
   nyold: '🏷️ Asked for the New Year Special after 31 Dec — call and decide',
   visit_plan: '🏃 Visit planned',
   interested: '🔥 Interested in the offer — call now',
@@ -23,6 +26,12 @@ const LABEL = {
   together: '👫 Join Together — call with couple/family plan',
 };
 
+// Marks rows worth a look in the weekly review (the "learning" loop): anything the rules couldn't
+// answer, AI replies to general questions, repeats and unhappy people.
+export function needsReview(s, out) {
+  return ['repeat', 'frustrated', 'unclear', 'other_question'].includes(out.intent) || /^ai-(failed|off)/.test(s.source || '');
+}
+
 export function istTime(d = new Date()) {
   return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
 }
@@ -34,7 +43,7 @@ export function buildLogPayload(s, out, now = new Date()) {
   const ist = istTime(now);
   const conversation = {
     'Received (IST)': ist, Platform: platform, Name: s.name || '', Number: callNo,
-    'They wrote': s.message || '', 'Understood as': out.intent, 'Caught by': s.source,
+    'They wrote': s.message || '', 'Understood as': out.intent, 'Caught by': s.source + (needsReview(s, out) ? ' · review' : ''),
     When: s.when || '', 'Bot replied': out.reply, 'Lead ID': s.leadId || '',
   };
   let alert = null;

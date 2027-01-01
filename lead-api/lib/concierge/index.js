@@ -1,4 +1,5 @@
 // The concierge: one message in → approved reply out, plus what to log and alert.
+import { recall, remember, summarize, memKey } from './memory.js';
 import { fastRules } from './rules.js';
 import { classify } from './ai.js';
 import { compose } from './compose.js';
@@ -32,7 +33,7 @@ export function readParams(p) {
 // Bot blocks that must follow the calendar (offer, price, hours) ask for their reply by intent:
 //   …/api/es/concierge?key=…&intent=offer&message=[last_message]&platform=instagram
 // so the text always comes from lib/calendar.js instead of being typed into EasySocial.
-export const FIXED_INTENTS = ['offer', 'price', 'timings', 'location', 'greeting', 'classes', 'facilities', 'book_session', 'cant_make_it', 'scan_report', 'dayzero_rsvp', 'giftpass', 'together', 'trial', 'thanks', 'prereno', 'nyold', 'renewal'];
+export const FIXED_INTENTS = ['offer', 'price', 'timings', 'location', 'greeting', 'classes', 'facilities', 'book_session', 'cant_make_it', 'scan_report', 'dayzero_rsvp', 'giftpass', 'together', 'trial', 'thanks', 'prereno', 'nyold', 'renewal', 'blueprint', 'pt', 'ladies', 'couple'];
 
 // Automated messages (Meta/Facebook/WhatsApp confirmation codes, OTPs, bank/delivery alerts)
 // sometimes land on the gym's WhatsApp number. Don't reply, don't log a lead, don't alert the desk.
@@ -60,16 +61,20 @@ export async function handleMessage(p, { now = new Date(), classifyImpl = classi
   const forced = String(p.intent || '').toLowerCase().trim();
   if (FIXED_INTENTS.includes(forced)) {
     const lang = p.lang === 'hinglish' || p.lang === 'en' ? p.lang : rules.lang;
-    const s = { ...base, lang, intent: forced, source: 'flow', when: '', sharedPhone: '', hoursConflict: false };
+    const key = memKey(base), mem = await recall(key);
+    const s = { ...base, lang, intent: forced, source: 'flow', when: '', sharedPhone: '', hoursConflict: false, seen: summarize(mem, now) };
     const out = forPlatform(compose(s, now), base.platform);
+    await remember(key, { turns: [...mem.turns, { i: out.intent, asked: forced, at: now.getTime() }] });
     return { state: s, out, log: buildLogPayload(s, out, now) };
   }
-  let s = { ...base, ...rules };
+  const key = memKey(base), mem = await recall(key);
+  let s = { ...base, ...rules, seen: summarize(mem, now) };
   if (!rules.intent) {
     const ai = await classifyImpl(base.message);
     s = { ...s, ...ai, lang: ai.lang || rules.lang };
   }
   const out = forPlatform(compose(s, now), base.platform);
+  await remember(key, { turns: [...mem.turns, { i: out.intent, asked: s.intent, at: now.getTime() }] });
   return { state: s, out, log: buildLogPayload(s, out, now) };
 }
 

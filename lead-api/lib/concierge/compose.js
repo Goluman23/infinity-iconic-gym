@@ -24,6 +24,12 @@ export function compose(j, now = new Date()) {
   const offerLive = !!OFFER;
   const first = (j.name || '').split(' ')[0];
   const hasPhone = /\d{10}/.test(j.phone || '');
+  // What this chat already saw in the last 24 h (lib/concierge/memory.js); empty for a new chat.
+  const seen = j.seen || { count: {}, offerShown: false };
+  const times = k => seen.count[k] || 0;
+  const offerSummary = offerLive && OFFER.bullets ? OFFER.bullets.map(b => b.replace(/^[✅🛡️\s]+/u, '')).join(' · ') : (offerLive ? OFFER.text : '');
+  const planN = ((j.message || '').match(/\b(3|6|12|18|three|six|twelve|eighteen)\b/i) || [])[1] || '';
+  const planLabel = ({ three: '3', six: '6', twelve: '12', eighteen: '18' })[planN.toLowerCase()] || planN;
   const hoursNote = j.hoursConflict
     ? (H ? `\n\nℹ️ Ek chhota note: hamare timings ${HOURS} hain — team aapke liye sahi time set kar degi.`
          : `\n\nℹ️ Quick note: we're open ${HOURS} — the team will help you pick a time that works.`)
@@ -66,7 +72,7 @@ export function compose(j, now = new Date()) {
       : (H
       ? `Accha sawaal 🙂 Hamari membership lagbhag *₹2,000–4,000 mahina (+ 5% GST)* padti hai — exact price aapke plan, duration aur add-ons (personal training, physio, couple/family pass) par depend karti hai.`
       : `Great question 🙂 Our memberships work out to roughly *₹2,000–4,000 a month (+ 5% GST)* — the exact price depends on your plan, duration and what you'd like included (personal training, physio, couple or family passes).`)
-      + offerLine
+      + (seen.offerShown ? '' : offerLine)
       + (H ? `\n\nSahi plan sahi price par mile, isliye exact pricing hamari team personally batati hai — call par, chat par, ya jab aap *free session* ke liye aayein 💪 *CALL ME* likhiye ya bataiye kab aayenge.`
            : `\n\nTo make sure you get the right plan at the best price, our team shares exact pricing personally — on a quick call or when you drop in for your *free session* 💪 Type *CALL ME*, or tell us when you'd like to visit.`),
     offer: () => offerLive
@@ -74,6 +80,38 @@ export function compose(j, now = new Date()) {
            : `${offerBlock}\n\nEvery plan includes physio support, body-composition scans, steam, valet parking and 50+ group classes a month. Couple and family passes save even more.\n\n${OFFER.pricesQuoted ? 'Want to lock this price? Type *YES*' : 'For exact pricing, type *CALL ME*'} — or tell us when you'd like to drop in for a *free session* 💪`)
       : (H ? `Abhi koi chalu offer nahi hai, par nayi membership par team ke paas hamesha kuch na kuch hota hai 🙂 *CALL ME* likhiye, ya bataiye kab *free session* ke liye aayenge.`
            : `There's no running offer right now, but the team always has something for new members 🙂 Type *CALL ME*, or tell us when you'd like to drop in for a *free session*.`),
+    price_again: () => (offerLive && OFFER.pricesQuoted) ? T.price() : (H
+      ? `Seedha jawab${first ? ' ' + first : ''}: plans lagbhag *₹2,000–4,000 mahina (+ GST)* padte hain — jitna lamba plan, utna kam mahine ka kharcha.\n\nAap kaunsa soch rahe hain: *3, 6 ya 12 mahine*? Bataiye, team exact price bhej degi — ya quick call ke liye *CALL ME* likhiye.`
+      : `Quick answer${first ? ', ' + first : ''}: plans work out to about *₹2,000–4,000 a month (+ GST)* — the longer the plan, the less you pay per month.\n\nWhich are you thinking of: *3, 6 or 12 months*? Tell me and our team will send you the exact figure — or type *CALL ME* for a quick call.`),
+    offer_again: () => !offerLive ? T.offer() : (H
+      ? `Abhi *${OFFER.name}* chal raha hai — ${offerSummary}. Sirf *${OFFER.endLabel}* tak.\n\nAapke liye hold karwa doon? *YES* likhiye — ya bataiye kab aayenge 🙂`
+      : `It's the *${OFFER.name}* — ${offerSummary}. Only till *${OFFER.endLabel}*.\n\nShall I ask the team to hold it for you? Reply *YES* — or tell me when you'd like to drop in 🙂`),
+    greeting_again: () => (H ? `Hi again${first ? ' ' + first : ''} 👋 Bataiye kya madad karoon — *plans aur price*, *timings*, ya *free session* book karna?`
+                             : `Hi again${first ? ' ' + first : ''} 👋 What can I help with — *plans & prices*, *timings*, or booking your *free session*?`),
+    repeat: () => (H
+      ? `Maafi${first ? ' ' + first : ''} — lagta hai main theek se jawab nahi de paaya 🙏 Maine team ko bola hai ki aapko jaldi call karke sab clear karein${hasPhone ? '' : ' — apna *mobile number* likh dijiye'}.\n\nAbhi baat karni ho to *${DESK}* (${HOURS}).`
+      : `Sorry${first ? ', ' + first : ''} — I don't think I've answered that properly 🙏 I've asked our team to call you shortly and sort it out${hasPhone ? '' : ' — please type your *mobile number*'}.\n\nPrefer to call now? *${DESK}* (${HOURS}).`),
+    frustrated: () => (H
+      ? `Iske liye maafi${first ? ' ' + first : ''} 🙏 Ab hamari team ka koi member yahin aapko reply karega (${HOURS}).\n\nUrgent ho to call karein: *${DESK}*.`
+      : `Sorry about that${first ? ', ' + first : ''} 🙏 Let me get a real person on this — someone from our team will reply right here shortly (${HOURS}).\n\nUrgent? Call *${DESK}*.`),
+    plan_pick: () => (H
+      ? `Badhiya — *${planLabel} mahine ka plan* 👍 Maine team ko bol diya hai ki aapko iska exact price bhejein${hasPhone ? '' : ' — apna *mobile number* likh dijiye taaki woh aapse baat kar sakein'}.\n\nPehle gym dekhna hai? Pehla session free hai — bataiye kab aayenge 🙂`
+      : `Great — the *${planLabel}-month plan* 👍 I've asked our team to send you its exact price${hasPhone ? '' : ' — please type your *mobile number* so they can reach you'}.\n\nWant to see the gym first? Your first session is free — tell me when 🙂`),
+    blueprint: () => {
+      const inc = offerLive && /Blueprint/.test(OFFER.text || '');
+      return H
+        ? `*2027 Blueprint* naye members ka starter pack hai 👇\n📊 Body-composition scan (fat, muscle, water — aap kahan se shuru kar rahe hain)\n🥗 Personalised diet plan\n🏋️ Select plans par PT sessions\n\n${inc ? `Abhi *${OFFER.name}* (sirf *${OFFER.endLabel}* tak) mein join karne par milta hai.\n\n` : ''}Free scan aur session se shuru karein? Bataiye kab aayenge 🙂`
+        : `The *2027 Blueprint* is our starter pack for new members 👇\n📊 A body-composition scan (fat, muscle, water — where you're starting from)\n🥗 A personalised diet plan\n🏋️ PT sessions on select plans\n\n${inc ? `You get it when you join during the *${OFFER.name}* (till *${OFFER.endLabel}*).\n\n` : ''}Want to start with a free scan and session? Tell me when suits you 🙂`;
+    },
+    pt: () => (H
+      ? `Haan ji — certified personal trainers 1-on-1 coaching ke liye 💪 Workout plan, sahi form aur progress tracking — zarurat ho to diet guidance aur in-house physio bhi.\n\nPT ek add-on hai aur price sessions par depend karta hai — team options batayegi. Free session par trainer se milna hai? Bataiye kab 🙂`
+      : `Yes — we have certified personal trainers for 1-on-1 coaching 💪 They plan your workouts, fix your form and track progress, with diet guidance and in-house physio if you need it.\n\nPT is an add-on and the price depends on how many sessions you take — the team will share options. Want to meet a trainer on a free session? Tell me when 🙂`),
+    ladies: () => (H
+      ? `Haan ji 🙌 *Female trainers ke saath ladies-only batches* hain, saath mein Zumba, yoga aur functional classes.\nChanging rooms, lockers, steam aur valet parking — pura gym AC hai.\n\nFree session ke liye aana chahengi? Bataiye kaunsa din aur time theek rahega 🙂`
+      : `Yes 🙌 We have *ladies-only batches with female trainers*, plus Zumba, yoga and functional classes.\nChanging rooms, lockers, steam and valet parking — and the gym is fully air-conditioned.\n\nWould you like to come for a free session? Tell me a day and time that suits you 🙂`),
+    couple: () => (H
+      ? `Haan ji — *couple aur family pass* alag-alag membership se sasta padta hai 💑\nAap dono ke liye exact plan team batayegi — *CALL ME* likhiye, ya bataiye kab saath mein aayenge (dono ka pehla session free).`
+      : `Yes — *couple and family passes* cost less than separate memberships 💑\nThe team will share the exact plan for you both — type *CALL ME*, or tell me when you'd like to visit together (the first session is free for both of you).`),
     location: () => (H ? `Hum yahan hain 👇\n\n${place}\n🚗 Valet parking\n\nKabhi bhi aaiye — pehla session free hai 🙂`
                        : `Here's where to find us 👇\n\n${place}\n🚗 Valet parking at the door\n\nCome by anytime — your first session is free 🙂`),
     timings: () => (H ? `🕔 Hum *Mon–Sat subah 5 – raat 11* aur *Sunday 12 – 9* khule rehte hain — morning, evening aur weekend batches.\n\n📍 ${ADDRESS}\n\nBataiye kab aayenge — pehla session free hai 🙂`
@@ -139,14 +177,20 @@ export function compose(j, now = new Date()) {
   };
 
   // While the New Year Special runs, quoting it is just a price ask; from 1 Jan it gets the "closed, team will call" reply.
-  const asked = j.intent === 'nyold' && OFFER && OFFER.key === 'reserve2027' ? 'price' : j.intent;
+  let asked = j.intent === 'nyold' && OFFER && OFFER.key === 'reserve2027' ? 'price' : j.intent;
+  // Same question a third time (or stuck in "unclear") → stop answering with templates, get a person to call.
+  if (['price', 'offer', 'unclear', 'other_question'].includes(asked) && times(asked) >= 2) asked = 'repeat';
+  // Second time: a short, direct answer instead of the same block.
+  else if (asked === 'price' && times('price') >= 1) asked = 'price_again';
+  else if (asked === 'offer' && (times('offer') >= 1 || seen.offerShown)) asked = 'offer_again';
+  else if (asked === 'greeting' && seen.offerShown) asked = 'greeting_again';
   const intent = T[asked] ? asked : 'unclear';
   const message = T[intent]();
   // referral stays with the bot (it asks for the friend's number next); renewal goes to the desk.
   // Only these move the chat to the team inbox (bot goes quiet there until someone clicks End Chat). Everything else
   // alerts the desk by email but the bot keeps answering, so chats don't get stuck with nobody replying.
-  const HANDOFF = ['member_service', 'complaint', 'human'];
-  const ALERT = ['interested', 'visit_plan', 'callback', 'phone_shared', 'renewal', 'referral', 'member_service', 'complaint', 'human', 'scan_report', 'cant_make_it', 'book_session', 'dayzero_rsvp', 'giftpass', 'together', 'prereno', 'nyold'];
+  const HANDOFF = ['member_service', 'complaint', 'human', 'frustrated'];
+  const ALERT = ['interested', 'visit_plan', 'callback', 'phone_shared', 'renewal', 'referral', 'member_service', 'complaint', 'human', 'scan_report', 'cant_make_it', 'book_session', 'dayzero_rsvp', 'giftpass', 'together', 'prereno', 'nyold', 'repeat', 'frustrated', 'plan_pick'];
 
   const lead_attributes = {
     inf_intent: intent,
@@ -164,6 +208,7 @@ export function compose(j, now = new Date()) {
 
   return {
     intent,
+    asked: j.intent,
     reply: message,
     alert: ALERT.includes(intent),
     // What EasySocial reads: "message" for the Webhook (n8n) node, "data.body_text" for API Basic Message.

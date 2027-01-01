@@ -20,14 +20,11 @@ Dec 2026 – Jan 2027 campaign facts (use when asked):
 - Infinity is getting a major upgrade (equipment, interiors, studio classes, training). Upgrade dates or whether the gym closes on any day are NOT known here: say the team will confirm the schedule.
 - Infinity Accountability Promise: if Infinity does not deliver a service it promised, the member gets a pro-rata refund for the unused period, subject to the membership terms. For details or a claim, the desk explains.
 - 2027 Blueprint = body-composition scan + personalised diet plan + PT sessions on select plans. New members can start any day till 15 Jan.
-- Join Together (till 1 Jan): join with a spouse, sibling, parent or friend; both get the 2027 Blueprint and a joint PT session every month.
-- Gift Pass (till 1 Jan): gift a 2027 membership; the team sends a payment link; the receiver gets a personal message and starts any day from 1 Jan.
-- Day Zero: ${DAY_ZERO.dateLabel}, ${DAY_ZERO.time}: early group workout, free body-composition scan for everyone, friends welcome. Joining between 1 and 3 Jan adds a joining bonus (${DAY_ZERO.bonus.en}).
+__DATED__- Day Zero: ${DAY_ZERO.dateLabel}, ${DAY_ZERO.time}: early group workout, free body-composition scan for everyone, friends welcome. Joining between 1 and 3 Jan adds a joining bonus (${DAY_ZERO.bonus.en}).
 - Quit-Proof (4–10 Jan): train 16 times in the first 30 days and get 1 month free.
-- Members: renew on the 18-month plan before 31 Dec for 1 extra month free; refer a friend who joins before 10 Jan for 1 extra month.
 
 Return ONLY a JSON object, no other text:
-{"intent": one of "visit_plan","callback","price","offer","location","timings","classes","facilities","renewal","referral","member_service","complaint","human","greeting","thanks","other_question","unclear","optout",
+{"intent": one of "visit_plan","callback","frustrated","price","offer","location","timings","classes","facilities","renewal","referral","member_service","complaint","human","greeting","thanks","other_question","unclear","optout",
  "lang": "en" or "hinglish",
  "when": short English phrase for WHEN they plan to visit (e.g. "tomorrow evening", "Saturday at 7 AM") or "",
  "hours_conflict": true if that time is outside opening hours, else false,
@@ -41,14 +38,24 @@ Intent guide:
 - member_service: existing member — freeze, pause, refund, cancel, attendance, trainer change.
 - complaint: unhappy about service, staff, cleanliness, billing, equipment.
 - human: wants a real person.
+- frustrated: annoyed with our replies ("same reply again", "you're not answering", "irrelevant", "is this a bot").
 - optout: wants no more messages/offers (stop, unsubscribe, not interested).
 - unclear: emoji only, gibberish, or not about the gym.`;
 // Today's date lets Claude judge "tomorrow" / "Sunday" against the special days.
 // The live campaign (from the calendar) so general questions like "what is the 2027 Blueprint?" get a correct answer.
 const liveFact = now => { const o = offerAt(now, 'en'); return o ? `\n\nRunning now (till ${o.endLabel}): ${o.text}.${/Blueprint/.test(o.text) ? ' The 2027 Blueprint = body-composition scan + personalised diet plan + PT sessions on select plans.' : ''} Never add prices to this.` : ''; };
-const systemFor = now => `${BASE}${liveFact(now)}\n\nToday is ${new Date(now).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} (India time).`;
+// Offers that end: only mention them while they run, so the AI never offers something that has closed.
+const DATED = [
+  { end: '2027-01-01', en: '- Join Together (till 1 Jan): join with a spouse, sibling, parent or friend; both get the 2027 Blueprint and a joint PT session every month.' },
+  { end: '2027-01-01', en: '- Gift Pass (till 1 Jan): gift a 2027 membership; the team sends a payment link; the receiver gets a personal message and starts any day from 1 Jan.' },
+  { end: '2026-12-31', en: '- Members: renew on the 18-month plan before 31 Dec for 1 extra month free.' },
+  { end: '2027-01-10', en: '- Members: refer a friend who joins before 10 Jan for 1 extra month.' },
+];
+const istDay = now => new Date(new Date(now).getTime() + 5.5 * 3600e3).toISOString().slice(0, 10);
+const datedFacts = now => DATED.filter(x => istDay(now) <= x.end).map(x => x.en + '\n').join('');
+const systemFor = now => `${BASE.replace('__DATED__', datedFacts(now))}${liveFact(now)}\n\nToday is ${new Date(now).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} (India time).`;
 
-export const INTENTS = ['visit_plan', 'callback', 'price', 'offer', 'location', 'timings', 'classes', 'facilities',
+export const INTENTS = ['visit_plan', 'callback', 'frustrated', 'price', 'offer', 'location', 'timings', 'classes', 'facilities',
   'renewal', 'referral', 'member_service', 'complaint', 'human', 'greeting', 'thanks', 'other_question', 'unclear', 'optout'];
 
 export function parseAnswer(body) {
