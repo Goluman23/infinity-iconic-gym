@@ -5,7 +5,7 @@
 
 export const PLACE = {
   address: '2nd Floor, Plot 4P, Main Bypass Road, above Mittal Foam House, near Amolik Chowk, Sector 86',
-  map: 'https://www.google.com/maps/search/?api=1&query=INFINITY+GYM+BY+EQ+ICONIC&query_place_id=ChIJYTG1AgDdDDkRoW254Z2Ly4A',
+  map: 'https://eqiconic.com/map',
   review: 'https://search.google.com/local/writereview?placeid=ChIJYTG1AgDdDDkRoW254Z2Ly4A',
   hours: 'Mon–Sat 5 AM–11 PM · Sun 12–9 PM',
   desk: '+91 99530 04008',
