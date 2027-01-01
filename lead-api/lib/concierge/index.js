@@ -61,7 +61,7 @@ export async function handleMessage(p, { now = new Date(), classifyImpl = classi
   if (FIXED_INTENTS.includes(forced)) {
     const lang = p.lang === 'hinglish' || p.lang === 'en' ? p.lang : rules.lang;
     const s = { ...base, lang, intent: forced, source: 'flow', when: '', sharedPhone: '', hoursConflict: false };
-    const out = compose(s, now);
+    const out = forPlatform(compose(s, now), base.platform);
     return { state: s, out, log: buildLogPayload(s, out, now) };
   }
   let s = { ...base, ...rules };
@@ -69,6 +69,14 @@ export async function handleMessage(p, { now = new Date(), classifyImpl = classi
     const ai = await classifyImpl(base.message);
     s = { ...s, ...ai, lang: ai.lang || rules.lang };
   }
-  const out = compose(s, now);
+  const out = forPlatform(compose(s, now), base.platform);
   return { state: s, out, log: buildLogPayload(s, out, now) };
+}
+
+// Instagram shows WhatsApp's *bold* markers as literal asterisks, so strip them there.
+export function forPlatform(out, platform) {
+  if (platform !== 'instagram' || !out || !out.response) return out;
+  const clean = t => typeof t === 'string' ? t.replace(/\*([^*\n]+)\*/g, '$1') : t;
+  const r = out.response;
+  return { ...out, reply: clean(out.reply), response: { ...r, message: clean(r.message), last_response: clean(r.last_response), data: { ...r.data, body_text: clean(r.data && r.data.body_text) } } };
 }

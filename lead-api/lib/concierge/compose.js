@@ -3,8 +3,8 @@ import { offerAt, holidayNotice, memberOfferAt, DAY_ZERO } from '../calendar.js'
 // to the team, and whether the front desk needs an alert.
 // ─── Edit these when details change ───────────────────────────────────────
 // Offer text and dates live in lib/calendar.js (one calendar for every channel).
-const ADDRESS = '2nd Floor, Plot 4P, Main Bypass Road, above Mittal Foam House, near Amolik Chowk, Sector 86';
-const MAP = 'https://www.google.com/maps/search/?api=1&query=INFINITY+GYM+BY+EQ+ICONIC&query_place_id=ChIJYTG1AgDdDDkRoW254Z2Ly4A';
+const ADDRESS = 'Plot 4P, 2nd floor, above Mittal Foam House, near Amolik Chowk, Sector 86';
+const MAP = 'https://eqiconic.com/map'; // short redirect on the website (vercel.json) → Google Maps
 const HOURS = 'Mon–Sat 5 AM–11 PM · Sun 12–9 PM';
 const DESK = '+91 99530 04008';
 // ──────────────────────────────────────────────────────────────────────────
@@ -45,8 +45,8 @@ export function compose(j, now = new Date()) {
 
   const T = {
     visit_plan: () => (H
-      ? `Shukriya batane ke liye${WHEN ? ` ki aap *${WHEN}* aa rahe hain` : ' ki aap gym aa rahe hain'} 🙌\n\nFront desk par hamare executive aapka welcome karenge, gym ka tour denge aur membership options aur pricing aaram se samjhayenge.\n\n${place}\n\nPehle call par baat karni ho? Bas *CALL ME* likh dijiye.`
-      : `Thank you for letting us know${j.when ? ` you'll drop in *${j.when}*` : ' you\'ll drop in'} 🙌\n\nOne of our executives will be at the front desk to welcome you, show you around the gym and help you with membership options and pricing.\n\n${place}\n\nWould you like to speak on a call first? Just type *CALL ME*.`) + hoursNote,
+      ? `Shukriya${WHEN ? `, *${WHEN}* milte hain` : ''} 🙌\n\nFront desk par hamari team aapka welcome karegi, gym dikhayegi aur plans aur pricing samjhayegi.\n\n${place}\n\nPehle call par baat karni hai? *CALL ME* likhiye.`
+      : `Thanks for letting us know${j.when ? ` — see you *${j.when}*` : ''} 🙌\n\nOur team will welcome you at the front desk, show you around and walk you through plans and pricing.\n\n${place}\n\nWant a quick call first? Reply *CALL ME*.`) + hoursNote,
     interested: () => offerLive
       ? (H ? `Badhiya${first ? ' ' + first : ''}! 🎉 Aapka *${OFFER.name}* hum hold kar rahe hain — hamari team jaldi aapko call karke ${OFFER.pricesQuoted ? 'plan confirm karegi' : 'plan aur exact price batayegi'}.\n\n⏳ Offer *${OFFER.endLabel}* tak${OFFER.key === 'detox' ? ' aur sirf pehli 30 memberships ke liye' : ''}.\n\nPehle gym dekhna hai? Bataiye kab aayenge — pehla session free hai. Abhi baat karni ho to *${DESK}*.`
            : `Great choice${first ? ', ' + first : ''}! 🎉 We're holding your *${OFFER.name}* — our team will call you shortly ${OFFER.pricesQuoted ? 'to confirm your plan' : 'with the right plan and exact price'}.\n\n⏳ Valid till *${OFFER.endLabel}*${OFFER.key === 'detox' ? ' and only for the first 30 memberships' : ''}.\n\nWant to see the gym first? Tell us when you'd like to drop in — your first session is free. Or call *${DESK}* now.`)

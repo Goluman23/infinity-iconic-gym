@@ -28,7 +28,7 @@ const run = async (message, { ai, phone = '919811112222', platform = 'whatsapp',
 // ── fast rules + templates ────────────────────────────────────────────────
 const cases = [
   ['kal subah aaunga', 'visit_plan', o => o.reply.includes('*kal subah*') && o.reply.includes('CALL ME') && o.lang === 'hinglish'],
-  ["I'll come in the evening", 'visit_plan', o => o.reply.includes('*evening*') && o.reply.startsWith('Thank you for letting us know')],
+  ["I'll come in the evening", 'visit_plan', o => o.reply.includes('*evening*') && o.reply.startsWith('Thanks for letting us know') && o.reply.includes('eqiconic.com/map')],
   ['evening mein aata hu', 'visit_plan', o => o.reply.includes('*shaam ko*')],
   ['will come tomorrow at 7 pm', 'visit_plan', o => o.reply.includes('tomorrow at 7 PM') && !o.hoursConflict],
   ['sunday ko 10 am aayenge', 'visit_plan', o => o.hoursConflict && o.reply.includes('Ek chhota note')],
@@ -238,8 +238,12 @@ ok('visit read from last_message via HTTP', r.body.debug.intent === 'visit_plan'
     b = await B(btn, '2026-12-20');
     ok(`"${btn}" → interested, desk alerted`, b.intent === 'interested' && b.alert);
   }
+  {
+    const ig = await handleMessage({ message: "I'll come in the evening", name: 'Riya', platform: 'instagram' }, { now: new Date('2027-01-02T12:00:00+05:30'), classifyImpl: async () => ({}) });
+    ok('Instagram reply has no *bold* asterisks, short map link', !/\*/.test(ig.out.reply) && !/\*/.test(ig.out.response.data.body_text) && /eqiconic\.com\/map/.test(ig.out.reply));
+  }
   b = await B('Get directions', '2026-12-31');
-  ok('"Get directions" → address + map link', b.intent === 'location' && /Sector 86/.test(b.reply) && /google\.com\/maps/.test(b.reply));
+  ok('"Get directions" → address + map link', b.intent === 'location' && /Sector 86/.test(b.reply) && /eqiconic\.com\/map/.test(b.reply));
   b = await B("Can't make it", '2026-12-31');
   ok('"Can\'t make it" → keeps the scan open, asks for a new slot, alerts desk', b.intent === 'cant_make_it' && /new slot/.test(b.reply) && b.alert);
   b = await B('REPORT', '2027-01-01');
