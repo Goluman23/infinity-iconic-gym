@@ -68,13 +68,16 @@ export async function handleMessage(p, { now = new Date(), classifyImpl = classi
     return { state: s, out, log: buildLogPayload(s, out, now) };
   }
   const key = memKey(base), mem = await recall(key);
-  let s = { ...base, ...rules, seen: summarize(mem, now) };
+  const seen = summarize(mem, now);
+  // Keep the chat's language: "12 months" or "ok" after Hinglish messages still gets a Hinglish reply.
+  const neutral = rules.lang === 'en' && String(base.message || '').trim().split(/\s+/).length <= 4;
+  let s = { ...base, ...rules, lang: neutral && seen.lastLang === 'hinglish' ? 'hinglish' : rules.lang, seen };
   if (!rules.intent) {
     const ai = await classifyImpl(base.message);
     s = { ...s, ...ai, lang: ai.lang || rules.lang };
   }
   const out = forPlatform(compose(s, now), base.platform);
-  await remember(key, { turns: [...mem.turns, { i: out.intent, asked: s.intent, at: now.getTime() }] });
+  await remember(key, { turns: [...mem.turns, { i: out.intent, asked: s.intent, lang: s.lang, at: now.getTime() }] });
   return { state: s, out, log: buildLogPayload(s, out, now) };
 }
 

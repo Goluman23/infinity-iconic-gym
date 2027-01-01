@@ -60,11 +60,13 @@ export const CAMPAIGNS = [
   // Phase 3 · Day Zero (1–3 Jan). TODO(client): confirm the Day Zero joining bonus wording before 29 Dec.
   { key: 'dayzero', start: '2027-01-01', end: '2027-01-03', endLabel: '3 Jan', emoji: '🎆', name: { en: 'Day Zero joining bonus', hinglish: 'Day Zero joining bonus' },
     bullets: { en: ['✅ Join between 1 and 3 Jan', '✅ The 2027 Blueprint', '✅ Day Zero joining bonus: an extra PT session'], hinglish: ['✅ 1 se 3 Jan ke beech join karein', '✅ 2027 Blueprint', '✅ Day Zero joining bonus: ek extra PT session'] },
+    summary: { en: 'join by 3 Jan and get the 2027 Blueprint plus an extra PT session', hinglish: '3 Jan tak join karein aur paayein 2027 Blueprint ke saath ek extra PT session' },
     offer: { en: 'Day Zero: join between 1 and 3 Jan and get the 2027 Blueprint plus a Day Zero joining bonus (an extra PT session)',
              hinglish: 'Day Zero: 1 se 3 Jan ke beech join karein aur paayein 2027 Blueprint ke saath Day Zero joining bonus (ek extra PT session)' } },
   // Phase 4 · Quit-Proof (4–10 Jan): attendance reward, counted from gym-software check-ins.
   { key: 'quitproof', start: '2027-01-04', end: '2027-01-10', endLabel: '10 Jan', emoji: '🏆', name: { en: 'Quit-Proof promise', hinglish: 'Quit-Proof promise' },
     bullets: { en: ['✅ Train 16 times in your first 30 days → 1 month free', '✅ The 2027 Blueprint', '🛡️ Accountability Promise: pro-rata refund if we don’t deliver a promised service (T&C apply)'], hinglish: ['✅ Pehle 30 din mein 16 baar train karein → 1 mahina free', '✅ 2027 Blueprint', '🛡️ Accountability Promise: promise ki service na milne par pro-rata refund (T&C)'] },
+    summary: { en: 'train 16 times in your first 30 days and get 1 month free, plus the 2027 Blueprint', hinglish: 'pehle 30 din mein 16 baar train karein aur 1 mahina free paayein, saath mein 2027 Blueprint' },
     offer: { en: 'The Quit-Proof promise: train 16 times in your first 30 days and get 1 month free, plus the 2027 Blueprint and the Infinity Accountability Promise (a pro-rata refund if we don’t deliver a promised service, subject to terms)',
              hinglish: 'Quit-Proof promise: pehle 30 din mein 16 baar train karein aur 1 mahina free paayein, saath mein 2027 Blueprint aur Infinity Accountability Promise (promise ki service na milne par pro-rata refund, terms ke hisaab se)' } },
   { key: 'newyear', start: '2027-01-11', end: '2027-01-31', endLabel: '31 Jan', emoji: '🎆', offer: null },
@@ -99,6 +101,7 @@ export function offerAt(now = new Date(), lang = 'en') {
     name: c.name ? c.name[H ? 'hinglish' : 'en'] : (c.key === 'detox' ? 'Infinity Detox Offer' : 'offer'), pricesQuoted: !!c.pricesQuoted,
     text: c.offer[H ? 'hinglish' : 'en'],
     bullets: c.bullets ? c.bullets[H ? 'hinglish' : 'en'] : null,
+    summary: c.summary ? c.summary[H ? 'hinglish' : 'en'] : '',
     line: H ? `${c.emoji} ${c.offer.hinglish}, sirf ${c.endLabel} tak.` : `${c.emoji} ${c.offer.en}, only till ${c.endLabel}.` };
 }
 

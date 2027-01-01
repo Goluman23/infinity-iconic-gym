@@ -42,7 +42,8 @@ export function summarize(mem, now = new Date()) {
   const recent = (mem.turns || []).filter(x => t - x.at < WINDOW_MS);
   const count = {};
   for (const x of recent) { const k = x.asked || x.i; count[k] = (count[k] || 0) + 1; }
-  return { count, offerShown: recent.some(x => OFFER_SHOWN.includes(x.i)), turns: recent.length, last: recent.length ? recent[recent.length - 1] : null };
+  const lastLang = [...recent].reverse().find(x => x.lang)?.lang || '';
+  return { lastLang, count, offerShown: recent.some(x => OFFER_SHOWN.includes(x.i)), turns: recent.length, last: recent.length ? recent[recent.length - 1] : null };
 }
 
 // A Map with the cache's get/set shape, for tests and local runs.

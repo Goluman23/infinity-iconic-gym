@@ -34,6 +34,13 @@ setMemoryStore(mapStore());
   r = await say('12 months', p);
   ok('"12 months" → plan_pick, exact price from team, desk alert', r.out.intent === 'plan_pick' && /12/.test(r.out.reply) && r.out.alert);
 }
+// 2b. Language carries over
+{
+  const p = { name: 'Sunita', phone: '919800000022' };
+  await say('price kya hai', p);
+  const r = await say('12 months', p);
+  ok('"12 months" after Hinglish → Hinglish reply', r.out.intent === 'plan_pick' && /mahine ka plan/.test(r.out.reply));
+}
 // 3. Price after the welcome doesn't repeat the offer block
 {
   const p = { name: 'Aman', phone: '919800000003' };
